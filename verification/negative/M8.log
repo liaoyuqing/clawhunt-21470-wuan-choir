@@ -1,0 +1,39 @@
+# M8 同键异体不校验请求摘要、仍回放原结果
+# target: verifier-tests/idempotency.test.ts -t 同键异体：409
+# exitCode: 1
+
+
+ RUN  v2.1.9 <app>
+
+ × verifier-tests/idempotency.test.ts > 幂等键（R3） > 同键异体：409 idempotency_key_conflict，不覆盖原排位、不返回旧 assignment 3388ms
+   → expected 201 to be 409 // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  04:26:41
+   Duration  20.32s (transform 448ms, setup 0ms, collect 2.40s, tests 3.39s, environment 0ms, prepare 583ms)
+
+
+(node:54028) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier-tests/idempotency.test.ts > 幂等键（R3） > 同键异体：409 idempotency_key_conflict，不覆盖原排位、不返回旧 assignment
+AssertionError: expected 201 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 201
+
+ ❯ verifier-tests/idempotency.test.ts:38:31
+     36|       expect(first.status).toBe(201);
+     37|       const conflict = await addAssignment(ctx, zhihui, { songId: 's-1…
+     38|       expect(conflict.status).toBe(409);
+       |                               ^
+     39|       expect(conflict.body.error?.code ?? conflict.body.error?.code).t…
+     40|       expect(conflict.body.roster.songs).toHaveLength(3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

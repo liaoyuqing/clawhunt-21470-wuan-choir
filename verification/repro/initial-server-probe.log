@@ -1,0 +1,21 @@
+# initial-server-probe
+# cmd: npm run dev:server（健康、登录、名单、日程、名册探活）
+# exit: 0
+# elapsedMs: 0
+--- stdout ---
+npm warn Unknown env config "minimum-release-age". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> wuan-choir@1.0.0 dev:server
+> tsx server/index.ts
+
+[wuan-choir] seed applied
+(node:59820) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[wuan-choir] ready on port 5667
+
+PROBE health=200 {"ok":true,"service":"wuan-choir"}
+PROBE login=200 members=200/24 schedule=200/6
+ROSTER_INITIAL status=404（初始工程预期 404：尚无重唱名册接口）
+
+--- stderr ---
+

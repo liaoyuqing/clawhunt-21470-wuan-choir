@@ -1,0 +1,180 @@
+{
+  "ok": true,
+  "startedAt": "2026-12-28T19:53:34.967Z",
+  "node": "v22.22.2",
+  "apps": {
+    "initial": {
+      "steps": [
+        {
+          "name": "initial-install",
+          "exitCode": 0,
+          "elapsedMs": 18800
+        },
+        {
+          "name": "initial-typecheck",
+          "exitCode": 0,
+          "elapsedMs": 17461
+        },
+        {
+          "name": "initial-test",
+          "exitCode": 0,
+          "elapsedMs": 37279
+        },
+        {
+          "name": "initial-build",
+          "exitCode": 0,
+          "elapsedMs": 9836
+        },
+        {
+          "name": "initial-reset-1",
+          "exitCode": 0,
+          "elapsedMs": 5919
+        },
+        {
+          "name": "initial-digest-1",
+          "exitCode": 0,
+          "elapsedMs": 4842
+        },
+        {
+          "name": "initial-reset-2",
+          "exitCode": 0,
+          "elapsedMs": 4526
+        },
+        {
+          "name": "initial-digest-2",
+          "exitCode": 0,
+          "elapsedMs": 4952
+        },
+        {
+          "name": "initial-server-probe",
+          "exitCode": 0,
+          "elapsedMs": 0
+        },
+        {
+          "name": "initial-web-probe",
+          "exitCode": 0,
+          "elapsedMs": 0
+        }
+      ],
+      "digests": {
+        "first": {
+          "members": 24,
+          "sections": 4,
+          "concerts": 1,
+          "songs": 3,
+          "rehearsals": 6,
+          "accounts": 7,
+          "legacy": 6,
+          "legacySource": "file",
+          "digest": "50f8c74d79737178"
+        },
+        "second": {
+          "members": 24,
+          "sections": 4,
+          "concerts": 1,
+          "songs": 3,
+          "rehearsals": 6,
+          "accounts": 7,
+          "legacy": 6,
+          "legacySource": "file",
+          "digest": "50f8c74d79737178"
+        },
+        "same": true
+      }
+    },
+    "solution": {
+      "steps": [
+        {
+          "name": "solution-install",
+          "exitCode": 0,
+          "elapsedMs": 14960
+        },
+        {
+          "name": "solution-typecheck",
+          "exitCode": 0,
+          "elapsedMs": 13380
+        },
+        {
+          "name": "solution-test",
+          "exitCode": 0,
+          "elapsedMs": 21858
+        },
+        {
+          "name": "solution-build",
+          "exitCode": 0,
+          "elapsedMs": 16128
+        },
+        {
+          "name": "solution-reset-1",
+          "exitCode": 0,
+          "elapsedMs": 4479
+        },
+        {
+          "name": "solution-digest-1",
+          "exitCode": 0,
+          "elapsedMs": 6230
+        },
+        {
+          "name": "solution-reset-2",
+          "exitCode": 0,
+          "elapsedMs": 8153
+        },
+        {
+          "name": "solution-digest-2",
+          "exitCode": 0,
+          "elapsedMs": 5763
+        },
+        {
+          "name": "solution-server-probe",
+          "exitCode": 0,
+          "elapsedMs": 0
+        },
+        {
+          "name": "solution-web-probe",
+          "exitCode": 0,
+          "elapsedMs": 0
+        }
+      ],
+      "digests": {
+        "first": {
+          "members": 24,
+          "sections": 4,
+          "concerts": 1,
+          "songs": 3,
+          "rehearsals": 6,
+          "accounts": 7,
+          "legacy": 6,
+          "legacySource": "file",
+          "assignments": 6,
+          "audit": [
+            {
+              "action": "legacy_import",
+              "total": 6
+            }
+          ],
+          "digest": "5589add34e96f446"
+        },
+        "second": {
+          "members": 24,
+          "sections": 4,
+          "concerts": 1,
+          "songs": 3,
+          "rehearsals": 6,
+          "accounts": 7,
+          "legacy": 6,
+          "legacySource": "file",
+          "assignments": 6,
+          "audit": [
+            {
+              "action": "legacy_import",
+              "total": 6
+            }
+          ],
+          "digest": "5589add34e96f446"
+        },
+        "same": true
+      }
+    }
+  },
+  "finishedAt": "2026-12-28T19:57:52.940Z"
+}

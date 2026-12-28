@@ -1,0 +1,39 @@
+# M2 忽略时间重叠检查
+# target: verifier-tests/rules.test.ts -t 时间严格相交
+# exitCode: 1
+
+
+ RUN  v2.1.9 <app>
+
+ × verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 时间严格相交：409 time_overlap；端点相接不算重叠（201） 3803ms
+   → expected 201 to be 409 // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  04:20:21
+   Duration  35.20s (transform 289ms, setup 0ms, collect 1.04s, tests 3.81s, environment 0ms, prepare 285ms)
+
+
+(node:43652) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 时间严格相交：409 time_overlap；端点相接不算重叠（201）
+AssertionError: expected 201 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 201
+
+ ❯ verifier-tests/rules.test.ts:100:31
+     98|       // 闻野 m-19 已在 s-3/B（10:00–11:30）：s-1/B（09:00–10:30）与 s…
+     99|       const overlap1 = await addAssignment(ctx, zhihui, { songId: 's-1…
+    100|       expect(overlap1.status).toBe(409);
+       |                               ^
+    101|       expect(overlap1.body.error.code).toBe('time_overlap');
+    102|       const overlap2 = await addAssignment(ctx, zhihui, { songId: 's-2…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

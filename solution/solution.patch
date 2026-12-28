@@ -1,0 +1,1823 @@
+diff --git a/seed/digest.ts b/seed/digest.ts
+index 6d48980..33dbd6c 100644
+--- a/seed/digest.ts
++++ b/seed/digest.ts
+@@ -25,7 +25,13 @@ try {
+       .all(),
+     legacy: loadLegacyRoster()
+       .entries.map((e) => ({ id: e.id, songId: e.songId, section: e.section, memberId: e.memberId }))
+-      .sort((a, b) => a.id.localeCompare(b.id))
++      .sort((a, b) => a.id.localeCompare(b.id)),
++    assignments: db
++      .prepare('SELECT id, song_id AS songId, section, member_id AS memberId, source FROM assignments ORDER BY id')
++      .all(),
++    auditActions: db
++      .prepare('SELECT action, COUNT(*) AS total FROM audit_logs GROUP BY action ORDER BY action')
++      .all()
+   };
+   // 摘要取 SHA-256 前 16 位十六进制，便于在日志中核对重置一致性。
+   const digest = crypto.createHash('sha256').update(JSON.stringify(snapshot)).digest('hex').slice(0, 16);
+@@ -40,6 +46,8 @@ try {
+         accounts: snapshot.accounts.length,
+         legacy: snapshot.legacy.length,
+         legacySource: 'file',
++        assignments: snapshot.assignments.length,
++        audit: snapshot.auditActions,
+         digest
+       },
+       null,
+diff --git a/seed/seed.ts b/seed/seed.ts
+index d6820ed..87372ba 100644
+--- a/seed/seed.ts
++++ b/seed/seed.ts
+@@ -3,6 +3,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import type { Db } from '../server/db.js';
+ import { hashPassword } from '../server/auth.js';
++import { importLegacyAssignmentRows } from '../server/roster.js';
+ import {
+   CONCERT,
+   DEMO_PASSWORD,
+@@ -145,4 +146,7 @@ function seedTables(db: Db): void {
+         hashPassword(DEMO_PASSWORD, user.username)
+       );
+     }
++
++    // R2：旧系统导出的 6 条旧排位原样导入（不改声部、不删改），并写导入审计。
++    importLegacyAssignmentRows(db, legacy);
+ }
+diff --git a/server/app.ts b/server/app.ts
+index e813a64..20a8dce 100644
+--- a/server/app.ts
++++ b/server/app.ts
+@@ -12,6 +12,10 @@ import {
+   verifyPassword,
+   type AuthUser
+ } from './auth.js';
++import { csvEscape, toCsv } from './csv.js';
++import { registerRosterRoutes } from './rosterRoutes.js';
++
++export { csvEscape, toCsv };
+ 
+ export interface MemberDto {
+   id: string;
+@@ -37,17 +41,6 @@ function textParam(value: unknown): string {
+   return typeof value === 'string' ? value.trim() : '';
+ }
+ 
+-export function csvEscape(value: unknown): string {
+-  const text = value === null || value === undefined ? '' : String(value);
+-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+-}
+-
+-export function toCsv(header: string[], rows: unknown[][]): string {
+-  const lines = [header.join(',')];
+-  for (const row of rows) lines.push(row.map(csvEscape).join(','));
+-  return lines.join('\n') + '\n';
+-}
+-
+ export function queryMembers(db: Db, partRaw: string, q: string): MemberDto[] {
+   const part = partRaw.toUpperCase();
+   const where: string[] = [];
+@@ -201,6 +194,9 @@ export function createApp(db: Db): express.Express {
+     res.send(csv);
+   });
+ 
++  // 重唱名册、排位、审计与导出（R1–R3）；放在静态托管与 /api 404 之前。
++  registerRosterRoutes(app, db);
++
+   // 生产/页面测试模式：存在前端构建产物时由同一 Express 托管 SPA。
+   if (fs.existsSync(DIST_DIR)) {
+     app.use(express.static(DIST_DIR));
+diff --git a/server/csv.ts b/server/csv.ts
+new file mode 100644
+index 0000000..314d939
+--- /dev/null
++++ b/server/csv.ts
+@@ -0,0 +1,10 @@
++export function csvEscape(value: unknown): string {
++  const text = value === null || value === undefined ? '' : String(value);
++  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
++}
++
++export function toCsv(header: string[], rows: unknown[][]): string {
++  const lines = [header.join(',')];
++  for (const row of rows) lines.push(row.map(csvEscape).join(','));
++  return lines.join('\n') + '\n';
++}
+diff --git a/server/db.ts b/server/db.ts
+index a4b80d6..064a323 100644
+--- a/server/db.ts
++++ b/server/db.ts
+@@ -61,6 +61,38 @@ CREATE TABLE IF NOT EXISTS sessions (
+   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+   expires_at TEXT NOT NULL
+ );
++CREATE TABLE IF NOT EXISTS assignments (
++  id TEXT PRIMARY KEY,
++  song_id TEXT NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
++  section TEXT NOT NULL CHECK (section IN ('S','A','T','B')),
++  member_id TEXT NOT NULL REFERENCES members(id),
++  source TEXT NOT NULL DEFAULT 'new',
++  created_at TEXT NOT NULL,
++  created_by TEXT,
++  UNIQUE (song_id, section),
++  UNIQUE (song_id, member_id)
++);
++CREATE TABLE IF NOT EXISTS audit_logs (
++  id INTEGER PRIMARY KEY AUTOINCREMENT,
++  action TEXT NOT NULL,
++  song_id TEXT,
++  section TEXT,
++  member_id TEXT,
++  member_name TEXT,
++  actor_id TEXT,
++  actor_name TEXT,
++  detail TEXT,
++  created_at TEXT NOT NULL
++);
++CREATE TABLE IF NOT EXISTS idempotency_keys (
++  user_id TEXT NOT NULL,
++  key TEXT NOT NULL,
++  request_hash TEXT NOT NULL,
++  status_code INTEGER NOT NULL,
++  response_body TEXT NOT NULL,
++  created_at TEXT NOT NULL,
++  PRIMARY KEY (user_id, key)
++);
+ `;
+ 
+ export function openDatabase(file: string = DB_FILE): Db {
+@@ -77,6 +109,9 @@ export function ensureSchema(db: Db): void {
+ 
+ export function dropSchema(db: Db): void {
+   db.exec(`
++    DROP TABLE IF EXISTS idempotency_keys;
++    DROP TABLE IF EXISTS audit_logs;
++    DROP TABLE IF EXISTS assignments;
+     DROP TABLE IF EXISTS sessions;
+     DROP TABLE IF EXISTS users;
+     DROP TABLE IF EXISTS rehearsals;
+@@ -85,4 +120,4 @@ export function dropSchema(db: Db): void {
+     DROP TABLE IF EXISTS members;
+     DROP TABLE IF EXISTS section_ranges;
+   `);
+-}
++}
+\ No newline at end of file
+diff --git a/server/roster.ts b/server/roster.ts
+new file mode 100644
+index 0000000..4abee77
+--- /dev/null
++++ b/server/roster.ts
+@@ -0,0 +1,552 @@
++import crypto from 'node:crypto';
++import type { Db } from './db.js';
++
++export const SECTION_CODES = ['S', 'A', 'T', 'B'] as const;
++export type SectionCode = (typeof SECTION_CODES)[number];
++
++export const WARNING_ORDER = ['range_mismatch', 'over_two', 'time_overlap'] as const;
++export type WarningCode = (typeof WARNING_ORDER)[number];
++
++export const WARNING_LABELS: Record<WarningCode, string> = {
++  range_mismatch: '音域不匹配',
++  over_two: '超过两首',
++  time_overlap: '时间重叠'
++};
++
++export interface SectionRangeDto {
++  label: string;
++  low: number;
++  high: number;
++  display: string;
++}
++
++export interface MemberDto {
++  id: string;
++  name: string;
++  part: string;
++  rangeLow: number;
++  rangeHigh: number;
++}
++
++export interface ConcertDto {
++  id: string;
++  title: string;
++  venue: string;
++  startsAt: string;
++}
++
++export interface SongDto {
++  id: string;
++  title: string;
++  orderNo: number;
++  callStart: string;
++  callEnd: string;
++}
++
++export interface AssignmentDto {
++  id: string;
++  songId: string;
++  section: SectionCode;
++  member: MemberDto;
++  source: string;
++  createdAt: string;
++  createdBy: string | null;
++  warnings: WarningCode[];
++}
++
++export interface WarningDto {
++  code: WarningCode;
++  songId: string;
++  section: SectionCode;
++  memberId: string;
++  memberName: string;
++  message: string;
++}
++
++export interface SeatDto {
++  section: SectionCode;
++  assignment: AssignmentDto | null;
++}
++
++export interface SongRosterDto extends SongDto {
++  seats: Record<SectionCode, SeatDto>;
++}
++
++export interface RosterDto {
++  concert: ConcertDto;
++  sectionRanges: Record<SectionCode, SectionRangeDto>;
++  songs: SongRosterDto[];
++  warnings: WarningDto[];
++}
++
++export interface AuditEntryDto {
++  id: number;
++  action: string;
++  songId: string | null;
++  section: string | null;
++  memberId: string | null;
++  memberName: string | null;
++  actorId: string | null;
++  actorName: string | null;
++  detail: string | null;
++  createdAt: string;
++}
++
++export interface LegacyEntry {
++  id: string;
++  songId: string;
++  section: SectionCode;
++  memberId: string;
++  memberName?: string;
++  part?: string;
++  source?: string;
++}
++
++export interface LegacyRosterFile {
++  exportedAt?: string;
++  entries: LegacyEntry[];
++}
++
++export class RosterHttpError extends Error {
++  status: number;
++  code: string;
++
++  constructor(status: number, code: string, message: string) {
++    super(message);
++    this.name = 'RosterHttpError';
++    this.status = status;
++    this.code = code;
++  }
++}
++
++const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
++
++export function midiToNote(midi: number): string {
++  const octave = Math.floor(midi / 12) - 1;
++  return `${NOTE_NAMES[((midi % 12) + 12) % 12]}${octave}`;
++}
++
++export function rangeDisplay(low: number, high: number): string {
++  return `${midiToNote(low)}–${midiToNote(high)}`;
++}
++
++export function isSectionCode(value: unknown): value is SectionCode {
++  return typeof value === 'string' && (SECTION_CODES as readonly string[]).includes(value);
++}
++
++export interface AssignmentRow {
++  id: string;
++  songId: string;
++  section: SectionCode;
++  memberId: string;
++  source: string;
++  createdAt: string;
++  createdBy: string | null;
++}
++
++export function loadConcert(db: Db, concertId: string): ConcertDto | undefined {
++  return db
++    .prepare('SELECT id, title, venue, starts_at AS startsAt FROM concerts WHERE id = ?')
++    .get(concertId) as unknown as ConcertDto | undefined;
++}
++
++export function loadConcerts(db: Db): ConcertDto[] {
++  return db
++    .prepare('SELECT id, title, venue, starts_at AS startsAt FROM concerts ORDER BY id')
++    .all() as unknown as ConcertDto[];
++}
++
++export function loadSongs(db: Db, concertId: string): SongDto[] {
++  return db
++    .prepare(
++      'SELECT id, title, order_no AS orderNo, call_start AS callStart, call_end AS callEnd FROM songs WHERE concert_id = ? ORDER BY order_no, id'
++    )
++    .all(concertId) as unknown as SongDto[];
++}
++
++export function loadMembers(db: Db): MemberDto[] {
++  return db
++    .prepare('SELECT id, name, part, range_low AS rangeLow, range_high AS rangeHigh FROM members ORDER BY id')
++    .all() as unknown as MemberDto[];
++}
++
++export function loadSectionRanges(db: Db): Record<SectionCode, SectionRangeDto> {
++  const rows = db
++    .prepare('SELECT part, label, low, high FROM section_ranges ORDER BY part')
++    .all() as unknown as Array<{ part: string; label: string; low: number; high: number }>;
++  const out = {} as Record<SectionCode, SectionRangeDto>;
++  for (const row of rows) {
++    if (isSectionCode(row.part)) {
++      out[row.part] = { label: row.label, low: row.low, high: row.high, display: rangeDisplay(row.low, row.high) };
++    }
++  }
++  return out;
++}
++
++export function loadAssignmentRows(db: Db, concertId: string): AssignmentRow[] {
++  return db
++    .prepare(
++      'SELECT a.id AS id, a.song_id AS songId, a.section AS section, a.member_id AS memberId, ' +
++        'a.source AS source, a.created_at AS createdAt, a.created_by AS createdBy ' +
++        'FROM assignments a JOIN songs s ON s.id = a.song_id WHERE s.concert_id = ? ORDER BY a.id'
++    )
++    .all(concertId) as unknown as AssignmentRow[];
++}
++
++export function timeRangesOverlap(aStartIso: string, aEndIso: string, bStartIso: string, bEndIso: string): boolean {
++  const aStart = Date.parse(aStartIso);
++  const aEnd = Date.parse(aEndIso);
++  const bStart = Date.parse(bStartIso);
++  const bEnd = Date.parse(bEndIso);
++  // 半开区间 [start, end)：端点相接不算重叠。
++  return aStart < bEnd && bStart < aEnd;
++}
++
++export function rangeCovers(member: MemberDto, range: { low: number; high: number }): boolean {
++  return member.rangeLow <= range.low && member.rangeHigh >= range.high;
++}
++
++export function rangeMismatchMessage(member: MemberDto, section: SectionCode, range: { label: string; low: number; high: number }): string {
++  return `音域 ${rangeDisplay(member.rangeLow, member.rangeHigh)} 未完整覆盖 ${section}（${range.label}）音域 ${rangeDisplay(range.low, range.high)}`;
++}
++
++/** 将旧系统导出文件中的排位原样导入（不改声部、不删改），并写导入审计。 */
++export function importLegacyAssignmentRows(db: Db, legacy: LegacyRosterFile): void {
++  const members = new Map(loadMembers(db).map((m) => [m.id, m]));
++  const songs = new Map(
++    (db.prepare('SELECT id, concert_id AS concertId FROM songs').all() as unknown as Array<{ id: string; concertId: string }>).map(
++      (s) => [s.id, s]
++    )
++  );
++  const createdAt = legacy.exportedAt ?? new Date().toISOString();
++  const insert = db.prepare(
++    'INSERT INTO assignments (id, song_id, section, member_id, source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)'
++  );
++  const insertAudit = db.prepare(
++    'INSERT INTO audit_logs (action, song_id, section, member_id, member_name, actor_id, actor_name, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
++  );
++  const exists = db.prepare('SELECT id FROM assignments WHERE id = ?');
++  for (const entry of legacy.entries) {
++    if (exists.get(entry.id)) continue;
++    const member = members.get(entry.memberId);
++    const song = songs.get(entry.songId);
++    if (!member || !song) throw new Error(`旧排位 ${entry.id} 引用了未知团员或曲目`);
++    // 旧数据原样导入：即使音域不匹配、已超两首、时间重叠，也只落 warning，不拒绝、不改写。
++    insert.run(entry.id, entry.songId, entry.section, entry.memberId, 'legacy', createdAt, null);
++    insertAudit.run(
++      'legacy_import',
++      entry.songId,
++      entry.section,
++      entry.memberId,
++      member.name,
++      'system',
++      '旧系统导出',
++      JSON.stringify({ assignmentId: entry.id, source: 'legacy' }),
++      createdAt
++    );
++  }
++}
++
++export function buildRoster(db: Db, concertId: string): RosterDto | null {
++  const concert = loadConcert(db, concertId);
++  if (!concert) return null;
++  const songs = loadSongs(db, concertId);
++  const sectionRanges = loadSectionRanges(db);
++  const members = loadMembers(db);
++  const memberById = new Map(members.map((m) => [m.id, m]));
++  const songById = new Map(songs.map((s) => [s.id, s]));
++  const rows = loadAssignmentRows(db, concertId);
++
++  const rowsByMember = new Map<string, AssignmentRow[]>();
++  for (const row of rows) {
++    const list = rowsByMember.get(row.memberId) ?? [];
++    list.push(row);
++    rowsByMember.set(row.memberId, list);
++  }
++
++  const warningsByAssignment = new Map<string, WarningCode[]>();
++  const warningDetails = new Map<string, string>();
++  const topWarnings: WarningDto[] = [];
++
++  for (const row of rows) {
++    const member = memberById.get(row.memberId);
++    const song = songById.get(row.songId);
++    const range = sectionRanges[row.section];
++    if (!member || !song || !range) continue;
++    const own = rowsByMember.get(row.memberId) ?? [];
++    const distinctSongs = new Map(own.map((r) => [r.songId, r]));
++    const codes: WarningCode[] = [];
++    const messages: Partial<Record<WarningCode, string>> = {};
++
++    if (!rangeCovers(member, range)) {
++      codes.push('range_mismatch');
++      messages.range_mismatch = rangeMismatchMessage(member, row.section, range);
++    }
++    if (distinctSongs.size > 2) {
++      codes.push('over_two');
++      messages.over_two = `本场已排入 ${distinctSongs.size} 首，超过每人 2 首上限`;
++    }
++    let overlapSong: SongDto | undefined;
++    for (const other of own) {
++      if (other.songId === row.songId) continue;
++      const otherSong = songById.get(other.songId);
++      if (!otherSong) continue;
++      if (timeRangesOverlap(song.callStart, song.callEnd, otherSong.callStart, otherSong.callEnd)) {
++        overlapSong = otherSong;
++        break;
++      }
++    }
++    if (overlapSong) {
++      codes.push('time_overlap');
++      messages.time_overlap = `与曲目《${overlapSong.title}》的排练时间重叠`;
++    }
++    warningsByAssignment.set(row.id, codes);
++    for (const code of codes) {
++      warningDetails.set(`${row.id}:${code}`, messages[code] ?? code);
++    }
++  }
++
++  const seatsBySong = new Map<string, Record<SectionCode, SeatDto>>();
++  for (const song of songs) {
++    const seats = {} as Record<SectionCode, SeatDto>;
++    for (const section of SECTION_CODES) seats[section] = { section, assignment: null };
++    seatsBySong.set(song.id, seats);
++  }
++
++  const sortedRows = [...rows].sort((a, b) => {
++    const sa = songById.get(a.songId)?.orderNo ?? 0;
++    const sb = songById.get(b.songId)?.orderNo ?? 0;
++    if (sa !== sb) return sa - sb;
++    const ia = SECTION_CODES.indexOf(a.section);
++    const ib = SECTION_CODES.indexOf(b.section);
++    if (ia !== ib) return ia - ib;
++    return a.id.localeCompare(b.id);
++  });
++
++  for (const row of sortedRows) {
++    const member = memberById.get(row.memberId);
++    const song = songById.get(row.songId);
++    if (!member || !song) continue;
++    const codes = warningsByAssignment.get(row.id) ?? [];
++    const assignment: AssignmentDto = {
++      id: row.id,
++      songId: row.songId,
++      section: row.section,
++      member,
++      source: row.source,
++      createdAt: row.createdAt,
++      createdBy: row.createdBy,
++      warnings: [...codes]
++    };
++    const seats = seatsBySong.get(row.songId);
++    if (seats) seats[row.section] = { section: row.section, assignment };
++    for (const code of codes) {
++      topWarnings.push({
++        code,
++        songId: row.songId,
++        section: row.section,
++        memberId: member.id,
++        memberName: member.name,
++        message: warningDetails.get(`${row.id}:${code}`) ?? code
++      });
++    }
++  }
++
++  return {
++    concert,
++    sectionRanges,
++    songs: songs.map((song) => ({ ...song, seats: seatsBySong.get(song.id) as Record<SectionCode, SeatDto> })),
++    warnings: topWarnings
++  };
++}
++
++export interface CandidateReason {
++  code: string;
++  message: string;
++}
++
++export interface CandidateDto {
++  member: MemberDto;
++  eligible: boolean;
++  reasons: CandidateReason[];
++  songIds: string[];
++  songCount: number;
++}
++
++export interface CandidatesDto {
++  concertId: string;
++  songId: string;
++  section: SectionCode;
++  range: SectionRangeDto;
++  candidates: CandidateDto[];
++}
++
++export function buildCandidates(db: Db, concertId: string, songId: string, section: SectionCode): CandidatesDto {
++  const concert = loadConcert(db, concertId);
++  if (!concert) throw new RosterHttpError(404, 'concert_not_found', '音乐会不存在');
++  const songs = loadSongs(db, concertId);
++  const song = songs.find((s) => s.id === songId);
++  if (!song) throw new RosterHttpError(404, 'song_not_found', '曲目不存在或不属于该音乐会');
++  const range = loadSectionRanges(db)[section];
++  const members = loadMembers(db);
++  const rows = loadAssignmentRows(db, concertId);
++  const songById = new Map(songs.map((s) => [s.id, s]));
++
++  const candidates: CandidateDto[] = members.map((member) => {
++    const own = rows.filter((r) => r.memberId === member.id);
++    const ownSongs = [...new Set(own.map((r) => r.songId))].sort((a, b) => {
++      const oa = songById.get(a)?.orderNo ?? 0;
++      const ob = songById.get(b)?.orderNo ?? 0;
++      return oa - ob || a.localeCompare(b);
++    });
++    const reasons: CandidateReason[] = [];
++    if (!rangeCovers(member, range)) {
++      reasons.push({ code: 'range_mismatch', message: rangeMismatchMessage(member, section, range) });
++    }
++    if (own.some((r) => r.songId === song.id)) {
++      reasons.push({ code: 'already_assigned', message: '该团员已在本曲目占有一个席位' });
++    }
++    const otherSongs = ownSongs.filter((id) => id !== song.id);
++    if (otherSongs.length >= 2) {
++      reasons.push({ code: 'over_two', message: `已占 ${otherSongs.length} 首，再加本曲目将超过每人 2 首上限` });
++    }
++    const overlap = otherSongs.find((id) => {
++      const other = songById.get(id);
++      return other ? timeRangesOverlap(song.callStart, song.callEnd, other.callStart, other.callEnd) : false;
++    });
++    if (overlap) {
++      reasons.push({ code: 'time_overlap', message: `与本曲目排练时间重叠（已排《${songById.get(overlap)?.title ?? overlap}》）` });
++    }
++    return {
++      member,
++      eligible: reasons.length === 0,
++      reasons,
++      songIds: ownSongs,
++      songCount: ownSongs.length
++    };
++  });
++
++  const collator = new Intl.Collator('zh-Hans-CN');
++  candidates.sort((a, b) => {
++    if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
++    return collator.compare(a.member.name, b.member.name);
++  });
++
++  return { concertId, songId: song.id, section, range, candidates };
++}
++
++export function hashAssignmentRequest(body: { songId: string; section: string; memberId: string }): string {
++  const canonical = JSON.stringify({ memberId: body.memberId, section: body.section, songId: body.songId });
++  return crypto.createHash('sha256').update(canonical).digest('hex');
++}
++
++export function insertIdempotencyRecord(
++  db: Db,
++  userId: string,
++  key: string,
++  requestHash: string,
++  statusCode: number,
++  payload: unknown
++): void {
++  db.prepare(
++    'INSERT INTO idempotency_keys (user_id, key, request_hash, status_code, response_body, created_at) VALUES (?, ?, ?, ?, ?, ?)'
++  ).run(userId, key, requestHash, statusCode, JSON.stringify(payload), new Date().toISOString());
++}
++
++export function findIdempotencyRecord(
++  db: Db,
++  userId: string,
++  key: string
++): { requestHash: string; statusCode: number; responseBody: string } | undefined {
++  const row = db
++    .prepare(
++      'SELECT request_hash AS requestHash, status_code AS statusCode, response_body AS responseBody ' +
++        'FROM idempotency_keys WHERE user_id = ? AND key = ?'
++    )
++    .get(userId, key) as unknown as { requestHash: string; statusCode: number; responseBody: string } | undefined;
++  return row;
++}
++
++export function loadAuditEntries(db: Db, concertId: string): AuditEntryDto[] {
++  return db
++    .prepare(
++      'SELECT id, action, song_id AS songId, section, member_id AS memberId, member_name AS memberName, ' +
++        'actor_id AS actorId, actor_name AS actorName, detail, created_at AS createdAt FROM audit_logs ' +
++        'WHERE song_id IS NULL OR song_id IN (SELECT id FROM songs WHERE concert_id = ?) ORDER BY id'
++    )
++    .all(concertId) as unknown as AuditEntryDto[];
++}
++
++export function insertAuditLog(
++  db: Db,
++  entry: {
++    action: string;
++    songId: string | null;
++    section: string | null;
++    memberId: string | null;
++    memberName: string | null;
++    actorId: string | null;
++    actorName: string | null;
++    detail: string | null;
++  }
++): void {
++  db.prepare(
++    'INSERT INTO audit_logs (action, song_id, section, member_id, member_name, actor_id, actor_name, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
++  ).run(
++    entry.action,
++    entry.songId,
++    entry.section,
++    entry.memberId,
++    entry.memberName,
++    entry.actorId,
++    entry.actorName,
++    entry.detail,
++    new Date().toISOString()
++  );
++}
++
++export function rosterCsv(roster: RosterDto): string {
++  const header = [
++    'songId',
++    'songTitle',
++    'section',
++    'memberId',
++    'memberName',
++    'primaryPart',
++    'rangeLow',
++    'rangeHigh',
++    'source',
++    'warnings'
++  ];
++  const rows: unknown[][] = [];
++  for (const song of roster.songs) {
++    for (const section of SECTION_CODES) {
++      const assignment = song.seats[section].assignment;
++      if (!assignment) continue;
++      rows.push([
++        song.id,
++        song.title,
++        section,
++        assignment.member.id,
++        assignment.member.name,
++        assignment.member.part,
++        assignment.member.rangeLow,
++        assignment.member.rangeHigh,
++        assignment.source,
++        assignment.warnings.join('|')
++      ]);
++    }
++  }
++  const lines = [header.join(',')];
++  for (const row of rows) {
++    lines.push(
++      row
++        .map((value) => {
++          const text = value === null || value === undefined ? '' : String(value);
++          return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
++        })
++        .join(',')
++    );
++  }
++  return lines.join('\n') + '\n';
++}
+diff --git a/server/rosterRoutes.ts b/server/rosterRoutes.ts
+new file mode 100644
+index 0000000..7f0f0d1
+--- /dev/null
++++ b/server/rosterRoutes.ts
+@@ -0,0 +1,401 @@
++import crypto from 'node:crypto';
++import type express from 'express';
++import type { Response } from 'express';
++import type { Db } from './db.js';
++import { requireAuth, type AuthUser } from './auth.js';
++import {
++  SECTION_CODES,
++  RosterHttpError,
++  buildCandidates,
++  buildRoster,
++  findIdempotencyRecord,
++  hashAssignmentRequest,
++  insertAuditLog,
++  insertIdempotencyRecord,
++  isSectionCode,
++  loadAuditEntries,
++  loadConcerts,
++  loadMembers,
++  loadSongs,
++  rangeCovers,
++  rangeMismatchMessage,
++  rosterCsv,
++  timeRangesOverlap,
++  loadConcert,
++  type SectionCode
++} from './roster.js';
++
++interface BusinessFailure {
++  status: number;
++  code: string;
++  message: string;
++}
++
++function sendError(res: Response, status: number, code: string, message: string, extra?: Record<string, unknown>): void {
++  res.status(status).json({ error: { code, message }, ...(extra ?? {}) });
++}
++
++function isUniqueViolation(error: unknown): boolean {
++  const message = error instanceof Error ? error.message : String(error);
++  return /UNIQUE constraint failed/i.test(message);
++}
++
++/** 事务内重查：席位、同曲目重复、音域、人数与时间（旧数据同样参与占用计数）。 */
++function checkAssignable(
++  db: Db,
++  concertId: string,
++  songId: string,
++  section: SectionCode,
++  memberId: string
++): BusinessFailure | null {
++  const concert = loadConcert(db, concertId);
++  if (!concert) return { status: 404, code: 'concert_not_found', message: '音乐会不存在' };
++  const songs = loadSongs(db, concertId);
++  const song = songs.find((s) => s.id === songId);
++  if (!song) return { status: 404, code: 'song_not_found', message: '曲目不存在或不属于该音乐会' };
++  const member = loadMembers(db).find((m) => m.id === memberId);
++  if (!member) return { status: 404, code: 'member_not_found', message: '团员不存在' };
++
++  const seat = db.prepare('SELECT id FROM assignments WHERE song_id = ? AND section = ?').get(songId, section);
++  if (seat) return { status: 409, code: 'seat_taken', message: '该重唱席已有人，请刷新名册后重试' };
++
++  const sameSong = db.prepare('SELECT id FROM assignments WHERE song_id = ? AND member_id = ?').get(songId, memberId);
++  if (sameSong) return { status: 409, code: 'already_assigned', message: '该团员已在本曲目占有一个席位' };
++
++  const ranges = db.prepare('SELECT low, high, label FROM section_ranges WHERE part = ?').get(section) as unknown as
++    | { low: number; high: number; label: string }
++    | undefined;
++  if (!ranges || !rangeCovers(member, ranges)) {
++    const label = ranges?.label ?? section;
++    const low = ranges?.low ?? 0;
++    const high = ranges?.high ?? 0;
++    return { status: 422, code: 'range_mismatch', message: rangeMismatchMessage(member, section, { label, low, high }) };
++  }
++
++  const ownSongRows = db
++    .prepare(
++      'SELECT DISTINCT a.song_id AS songId FROM assignments a JOIN songs s ON s.id = a.song_id ' +
++        'WHERE s.concert_id = ? AND a.member_id = ?'
++    )
++    .all(concertId, memberId) as unknown as Array<{ songId: string }>;
++  const otherSongIds = ownSongRows.map((r) => r.songId).filter((id) => id !== songId);
++  if (otherSongIds.length >= 2) {
++    return {
++      status: 409,
++      code: 'over_two',
++      message: `该团员本场已排 ${otherSongIds.length} 首，再加本曲目将超过每人 2 首上限`
++    };
++  }
++
++  const songById = new Map(songs.map((s) => [s.id, s]));
++  for (const otherId of otherSongIds) {
++    const other = songById.get(otherId);
++    if (!other) continue;
++    if (timeRangesOverlap(song.callStart, song.callEnd, other.callStart, other.callEnd)) {
++      return {
++        status: 409,
++        code: 'time_overlap',
++        message: `与已排曲目《${other.title}》的排练时间重叠`
++      };
++    }
++  }
++  return null;
++}
++
++export function registerRosterRoutes(app: express.Express, db: Db): void {
++  app.get('/api/concerts', requireAuth, (_req, res) => {
++    res.json({ concerts: loadConcerts(db) });
++  });
++
++  app.get('/api/concerts/:id/roster', requireAuth, (req, res) => {
++    const roster = buildRoster(db, req.params.id);
++    if (!roster) {
++      sendError(res, 404, 'concert_not_found', '音乐会不存在');
++      return;
++    }
++    res.json(roster);
++  });
++
++  app.get('/api/concerts/:id/roster/candidates', requireAuth, (req, res) => {
++    const songId = typeof req.query.songId === 'string' ? req.query.songId : '';
++    const sectionRaw = typeof req.query.section === 'string' ? req.query.section : '';
++    if (!isSectionCode(sectionRaw)) {
++      sendError(res, 400, 'invalid_section', 'section 必须是 S、A、T、B 之一');
++      return;
++    }
++    if (!songId) {
++      sendError(res, 404, 'song_not_found', '曲目不存在或不属于该音乐会');
++      return;
++    }
++    try {
++      res.json(buildCandidates(db, req.params.id, songId, sectionRaw));
++    } catch (error) {
++      if (error instanceof RosterHttpError) {
++        sendError(res, error.status, error.code, error.message);
++        return;
++      }
++      throw error;
++    }
++  });
++
++  app.get('/api/concerts/:id/roster/export', requireAuth, (req, res) => {
++    const roster = buildRoster(db, req.params.id);
++    if (!roster) {
++      sendError(res, 404, 'concert_not_found', '音乐会不存在');
++      return;
++    }
++    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
++    res.setHeader('Content-Disposition', 'attachment; filename="roster.csv"');
++    res.send(rosterCsv(roster));
++  });
++
++  app.post('/api/concerts/:id/assignments', requireAuth, (req, res) => {
++    const user = res.locals.user as AuthUser;
++    const concertId = req.params.id;
++
++    // 1) 角色：团员只读；指挥与声部长可写。
++    if (user.role !== 'conductor' && user.role !== 'section_lead') {
++      sendError(res, 403, 'forbidden_role', '当前角色不能修改重唱名册');
++      return;
++    }
++
++    const headerValue = req.headers['idempotency-key'];
++    const key = Array.isArray(headerValue) ? headerValue[0] : headerValue;
++    if (typeof key !== 'string' || key.trim().length === 0 || key.length > 128) {
++      sendError(res, 400, 'idempotency_key_required', '需要提供非空的 Idempotency-Key 请求头（不超过 128 个字符）');
++      return;
++    }
++
++    const body = (req.body ?? {}) as { songId?: unknown; section?: unknown; memberId?: unknown };
++    if (
++      typeof body.songId !== 'string' ||
++      typeof body.section !== 'string' ||
++      typeof body.memberId !== 'string' ||
++      !isSectionCode(body.section)
++    ) {
++      sendError(res, 400, 'invalid_body', '请求体需要 songId、section、memberId 三个字段，且 section 为 S/A/T/B');
++      return;
++    }
++    const section = body.section;
++    const songId = body.songId;
++    const memberId = body.memberId;
++
++    if (user.role === 'section_lead' && user.section !== section) {
++      sendError(res, 403, 'forbidden_section', '声部长只能修改本声部的重唱席');
++      return;
++    }
++
++    const requestHash = hashAssignmentRequest({ songId, section, memberId });
++    let inTransaction = false;
++
++    const replay = (record: { statusCode: number; responseBody: string }): void => {
++      res.status(record.statusCode);
++      res.setHeader('Idempotency-Replayed', 'true');
++      res.setHeader('Content-Type', 'application/json; charset=utf-8');
++      res.send(record.responseBody);
++    };
++
++    const begin = (): void => {
++      db.exec('BEGIN IMMEDIATE');
++      inTransaction = true;
++    };
++    const commit = (): void => {
++      db.exec('COMMIT');
++      inTransaction = false;
++    };
++    const rollback = (): void => {
++      if (inTransaction) {
++        try {
++          db.exec('ROLLBACK');
++        } catch {
++          // 事务可能已被 SQLite 自动回滚。
++        }
++        inTransaction = false;
++      }
++    };
++
++    try {
++      begin();
++      const existing = findIdempotencyRecord(db, user.id, key);
++      if (existing) {
++        commit();
++        if (existing.requestHash !== requestHash) {
++          const roster = buildRoster(db, concertId);
++          sendError(res, 409, 'idempotency_key_conflict', '该 Idempotency-Key 已用于不同的请求内容', { roster });
++          return;
++        }
++        replay(existing);
++        return;
++      }
++
++      const failure = checkAssignable(db, concertId, songId, section, memberId);
++      if (failure) {
++        const payload: Record<string, unknown> = {
++          error: { code: failure.code, message: failure.message }
++        };
++        if (failure.status === 409 || failure.status === 422) {
++          payload.roster = buildRoster(db, concertId);
++        }
++        insertIdempotencyRecord(db, user.id, key, requestHash, failure.status, payload);
++        commit();
++        res.status(failure.status).json(payload);
++        return;
++      }
++
++      const assignmentId = `as-${crypto.randomUUID()}`;
++      const now = new Date().toISOString();
++      db.prepare(
++        'INSERT INTO assignments (id, song_id, section, member_id, source, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)'
++      ).run(assignmentId, songId, section, memberId, 'new', now, user.id);
++
++      const member = loadMembers(db).find((m) => m.id === memberId);
++      const song = loadSongs(db, concertId).find((s) => s.id === songId);
++      insertAuditLog(db, {
++        action: 'add',
++        songId,
++        section,
++        memberId,
++        memberName: member?.name ?? null,
++        actorId: user.id,
++        actorName: user.displayName,
++        detail: JSON.stringify({ assignmentId, source: 'new', songTitle: song?.title ?? null })
++      });
++
++      const roster = buildRoster(db, concertId);
++      const assignment = roster?.songs.find((s) => s.id === songId)?.seats[section].assignment ?? null;
++      const payload = { assignment, roster };
++      insertIdempotencyRecord(db, user.id, key, requestHash, 201, payload);
++      commit();
++      res.status(201).json(payload);
++      return;
++    } catch (error) {
++      rollback();
++      if (isUniqueViolation(error)) {
++        // 唯一约束兜底：并发下另一事务先提交，重新判因并返回带最新名册的 409。
++        try {
++          begin();
++          const existing = findIdempotencyRecord(db, user.id, key);
++          if (existing) {
++            commit();
++            if (existing.requestHash !== requestHash) {
++              sendError(res, 409, 'idempotency_key_conflict', '该 Idempotency-Key 已用于不同的请求内容', {
++                roster: buildRoster(db, concertId)
++              });
++              return;
++            }
++            replay(existing);
++            return;
++          }
++          const failure = checkAssignable(db, concertId, songId, section, memberId) ?? {
++            status: 409,
++            code: 'seat_taken',
++            message: '该重唱席已有人，请刷新名册后重试'
++          };
++          const payload = {
++            error: { code: failure.code, message: failure.message },
++            roster: buildRoster(db, concertId)
++          };
++          insertIdempotencyRecord(db, user.id, key, requestHash, failure.status, payload);
++          commit();
++          res.status(failure.status).json(payload);
++          return;
++        } catch (inner) {
++          rollback();
++          console.error('[wuan-choir] constraint fallback failed', inner);
++        }
++      }
++      console.error('[wuan-choir] add assignment failed', error);
++      sendError(res, 500, 'internal_error', '服务内部错误');
++    }
++  });
++
++  app.delete('/api/concerts/:id/assignments/:assignmentId', requireAuth, (req, res) => {
++    const user = res.locals.user as AuthUser;
++    const concertId = req.params.id;
++    const assignmentId = req.params.assignmentId;
++
++    if (user.role !== 'conductor' && user.role !== 'section_lead') {
++      sendError(res, 403, 'forbidden_role', '当前角色不能修改重唱名册');
++      return;
++    }
++
++    let inTransaction = false;
++    try {
++      db.exec('BEGIN IMMEDIATE');
++      inTransaction = true;
++      const row = db
++        .prepare(
++          'SELECT a.id AS id, a.song_id AS songId, a.section AS section, a.member_id AS memberId, a.source AS source, ' +
++            'm.name AS memberName FROM assignments a JOIN songs s ON s.id = a.song_id JOIN members m ON m.id = a.member_id ' +
++            'WHERE a.id = ? AND s.concert_id = ?'
++        )
++        .get(assignmentId, concertId) as unknown as
++        | { id: string; songId: string; section: SectionCode; memberId: string; source: string; memberName: string }
++        | undefined;
++      if (!row) {
++        db.exec('COMMIT');
++        inTransaction = false;
++        sendError(res, 404, 'assignment_not_found', '排位不存在');
++        return;
++      }
++      if (user.role === 'section_lead' && user.section !== row.section) {
++        db.exec('COMMIT');
++        inTransaction = false;
++        sendError(res, 403, 'forbidden_section', '声部长只能移除本声部的排位');
++        return;
++      }
++      // 旧口径排位与带 warning 的排位都可以显式移除，warning 不构成阻断。
++      db.prepare('DELETE FROM assignments WHERE id = ?').run(row.id);
++      insertAuditLog(db, {
++        action: 'remove',
++        songId: row.songId,
++        section: row.section,
++        memberId: row.memberId,
++        memberName: row.memberName,
++        actorId: user.id,
++        actorName: user.displayName,
++        detail: JSON.stringify({ assignmentId: row.id, source: row.source })
++      });
++      const roster = buildRoster(db, concertId);
++      db.exec('COMMIT');
++      inTransaction = false;
++      res.json({
++        removed: {
++          id: row.id,
++          songId: row.songId,
++          section: row.section,
++          memberId: row.memberId,
++          source: row.source
++        },
++        roster
++      });
++      return;
++    } catch (error) {
++      if (inTransaction) {
++        try {
++          db.exec('ROLLBACK');
++        } catch {
++          // 忽略回滚失败
++        }
++      }
++      console.error('[wuan-choir] remove assignment failed', error);
++      sendError(res, 500, 'internal_error', '服务内部错误');
++    }
++  });
++
++  app.get('/api/concerts/:id/audit', requireAuth, (req, res) => {
++    const user = res.locals.user as AuthUser;
++    if (user.role !== 'conductor') {
++      sendError(res, 403, 'forbidden_role', '只有指挥可以查看审计日志');
++      return;
++    }
++    const concert = loadConcert(db, req.params.id);
++    if (!concert) {
++      sendError(res, 404, 'concert_not_found', '音乐会不存在');
++      return;
++    }
++    res.json({ entries: loadAuditEntries(db, req.params.id) });
++  });
++}
++
++export { SECTION_CODES };
+diff --git a/src/App.tsx b/src/App.tsx
+index 96788e4..a07f13f 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,14 +1,33 @@
+-import type { ReactNode } from 'react';
+-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
++import { useEffect, useState, type ReactNode } from 'react';
++import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+ import { AuthProvider, RequireAuth, roleLabel, useAuth } from './auth';
++import { apiFetch } from './api';
+ import LoginPage from './pages/LoginPage';
+ import MembersPage from './pages/MembersPage';
+ import SchedulePage from './pages/SchedulePage';
++import RosterPage from './pages/RosterPage';
++import AuditPage from './pages/AuditPage';
+ import './styles.css';
+ 
+ function Layout({ children }: { children: ReactNode }) {
+   const { user, logout } = useAuth();
+   const navigate = useNavigate();
++  const [concertId, setConcertId] = useState('c-1');
++
++  useEffect(() => {
++    let alive = true;
++    apiFetch<{ concerts: Array<{ id: string }> }>('/api/concerts')
++      .then((data) => {
++        if (alive && data.concerts[0]) setConcertId(data.concerts[0].id);
++      })
++      .catch(() => {
++        // 保留默认音乐会编号，名册页会自行显示错误。
++      });
++    return () => {
++      alive = false;
++    };
++  }, []);
++
+   return (
+     <div className="app-shell">
+       <header className="topbar">
+@@ -16,8 +35,10 @@ function Layout({ children }: { children: ReactNode }) {
+           雾岸合唱团<span>排练台</span>
+         </div>
+         <nav className="nav" aria-label="主导航">
+-          <Link to="/members">团员名单</Link>
+-          <Link to="/schedule">排练日程</Link>
++          <NavLink to="/members">团员名单</NavLink>
++          <NavLink to="/schedule">排练日程</NavLink>
++          <NavLink to={`/concerts/${concertId}/roster`}>重唱名册</NavLink>
++          {user?.role === 'conductor' && <NavLink to={`/concerts/${concertId}/audit`}>审计日志</NavLink>}
+         </nav>
+         <div className="account">
+           <span className="account-name">
+@@ -47,6 +68,16 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
+   );
+ }
+ 
++function AuditRoute() {
++  const { concertId = 'c-1' } = useParams();
++  const { user } = useAuth();
++  // 路由层守卫：非指挥即使直接输入审计 URL 也会被送回名册页，而不只是隐藏导航。
++  if (user && user.role !== 'conductor') {
++    return <Navigate to={`/concerts/${concertId}/roster`} replace />;
++  }
++  return <AuditPage />;
++}
++
+ export default function App() {
+   return (
+     <AuthProvider>
+@@ -70,6 +101,22 @@ export default function App() {
+               </ProtectedLayout>
+             }
+           />
++          <Route
++            path="/concerts/:concertId/roster"
++            element={
++              <ProtectedLayout>
++                <RosterPage />
++              </ProtectedLayout>
++            }
++          />
++          <Route
++            path="/concerts/:concertId/audit"
++            element={
++              <ProtectedLayout>
++                <AuditRoute />
++              </ProtectedLayout>
++            }
++          />
+           <Route path="*" element={<Navigate to="/members" replace />} />
+         </Routes>
+       </BrowserRouter>
+diff --git a/src/pages/AuditPage.tsx b/src/pages/AuditPage.tsx
+new file mode 100644
+index 0000000..f9d3c11
+--- /dev/null
++++ b/src/pages/AuditPage.tsx
+@@ -0,0 +1,114 @@
++import { useCallback, useEffect, useState } from 'react';
++import { Link, useParams } from 'react-router-dom';
++import { ApiError, apiFetch } from '../api';
++import { PART_LABELS } from '../lib/format';
++import '../roster.css';
++
++interface AuditEntry {
++  id: number;
++  action: string;
++  songId: string | null;
++  section: string | null;
++  memberId: string | null;
++  memberName: string | null;
++  actorId: string | null;
++  actorName: string | null;
++  detail: string | null;
++  createdAt: string;
++}
++
++const ACTION_LABELS: Record<string, string> = {
++  add: '新增排位',
++  remove: '移除排位',
++  legacy_import: '旧系统导入'
++};
++
++function formatMoment(iso: string): string {
++  const formatter = new Intl.DateTimeFormat('zh-CN', {
++    timeZone: 'Asia/Shanghai',
++    year: 'numeric',
++    month: '2-digit',
++    day: '2-digit',
++    hour: '2-digit',
++    minute: '2-digit',
++    hour12: false
++  });
++  const chunks = formatter.formatToParts(new Date(iso));
++  const grab = (type: string) => chunks.find((c) => c.type === type)?.value ?? '';
++  return `${grab('year')}-${grab('month')}-${grab('day')} ${grab('hour')}:${grab('minute')}`;
++}
++
++export default function AuditPage() {
++  const { concertId = 'c-1' } = useParams();
++  const [entries, setEntries] = useState<AuditEntry[]>([]);
++  const [error, setError] = useState<string | null>(null);
++  const [loading, setLoading] = useState(true);
++
++  const load = useCallback(async () => {
++    try {
++      const data = await apiFetch<{ entries: AuditEntry[] }>(`/api/concerts/${concertId}/audit`);
++      setEntries(data.entries);
++      setError(null);
++    } catch (err) {
++      setError(err instanceof ApiError ? err.message : '审计日志加载失败');
++    } finally {
++      setLoading(false);
++    }
++  }, [concertId]);
++
++  useEffect(() => {
++    void load();
++  }, [load]);
++
++  return (
++    <div className="page-body audit-page" data-testid="audit-page">
++      <div className="page-head">
++        <div>
++          <p className="eyebrow">审计日志</p>
++          <h1>重唱排位变更记录</h1>
++          <p className="muted">仅指挥可见 · 旧排位导入、新增与移除均留痕</p>
++        </div>
++        <Link className="btn subtle" to={`/concerts/${concertId}/roster`}>
++          返回重唱名册
++        </Link>
++      </div>
++      {error && (
++        <div className="banner error" role="alert" data-testid="error-banner">
++          {error}
++        </div>
++      )}
++      {loading && !error && <p className="muted">审计日志加载中…</p>}
++      {!loading && !error && (
++        <div className="table-wrap">
++          <table>
++            <thead>
++              <tr>
++                <th>时间</th>
++                <th>动作</th>
++                <th>曲目</th>
++                <th>席位</th>
++                <th>团员</th>
++                <th>操作者</th>
++                <th>说明</th>
++              </tr>
++            </thead>
++            <tbody>
++              {entries.map((entry) => (
++                <tr key={entry.id} data-testid="audit-row">
++                  <td>{formatMoment(entry.createdAt)}</td>
++                  <td>{ACTION_LABELS[entry.action] ?? entry.action}</td>
++                  <td className="mono">{entry.songId ?? '—'}</td>
++                  <td>{entry.section ? `${PART_LABELS[entry.section] ?? entry.section}（${entry.section}）` : '—'}</td>
++                  <td>{entry.memberName ?? entry.memberId ?? '—'}</td>
++                  <td>{entry.actorName ?? entry.actorId ?? '—'}</td>
++                  <td className="muted small">{entry.detail ?? ''}</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++          {entries.length === 0 && <p className="empty">暂无审计记录</p>}
++        </div>
++      )}
++    </div>
++  );
++}
+diff --git a/src/pages/RosterPage.tsx b/src/pages/RosterPage.tsx
+new file mode 100644
+index 0000000..3d333be
+--- /dev/null
++++ b/src/pages/RosterPage.tsx
+@@ -0,0 +1,428 @@
++import { useCallback, useEffect, useMemo, useState } from 'react';
++import { useParams } from 'react-router-dom';
++import { ApiError, apiFetch } from '../api';
++import { useAuth } from '../auth';
++import { PART_LABELS, formatWindow, rangeText } from '../lib/format';
++import '../roster.css';
++
++type SectionCode = 'S' | 'A' | 'T' | 'B';
++const SECTION_CODES: SectionCode[] = ['S', 'A', 'T', 'B'];
++
++const WARNING_LABELS: Record<string, string> = {
++  range_mismatch: '音域不匹配',
++  over_two: '超过两首',
++  time_overlap: '时间重叠'
++};
++
++interface Member {
++  id: string;
++  name: string;
++  part: string;
++  rangeLow: number;
++  rangeHigh: number;
++}
++
++interface Assignment {
++  id: string;
++  songId: string;
++  section: SectionCode;
++  member: Member;
++  source: string;
++  createdAt: string;
++  createdBy: string | null;
++  warnings: string[];
++}
++
++interface Seat {
++  section: SectionCode;
++  assignment: Assignment | null;
++}
++
++interface SongRoster {
++  id: string;
++  title: string;
++  orderNo: number;
++  callStart: string;
++  callEnd: string;
++  seats: Record<SectionCode, Seat>;
++}
++
++interface SectionRange {
++  label: string;
++  low: number;
++  high: number;
++  display: string;
++}
++
++interface Roster {
++  concert: { id: string; title: string; venue: string; startsAt: string };
++  sectionRanges: Record<SectionCode, SectionRange>;
++  songs: SongRoster[];
++  warnings: Array<{ code: string; songId: string; section: string; memberId: string; memberName: string; message: string }>;
++}
++
++interface Candidate {
++  member: Member;
++  eligible: boolean;
++  reasons: Array<{ code: string; message: string }>;
++  songIds: string[];
++  songCount: number;
++}
++
++interface CandidatesPayload {
++  concertId: string;
++  songId: string;
++  section: SectionCode;
++  range: SectionRange;
++  candidates: Candidate[];
++}
++
++function newIdempotencyKey(): string {
++  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
++  return `key-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
++}
++
++function formatMoment(iso: string): string {
++  const formatter = new Intl.DateTimeFormat('zh-CN', {
++    timeZone: 'Asia/Shanghai',
++    year: 'numeric',
++    month: '2-digit',
++    day: '2-digit',
++    hour: '2-digit',
++    minute: '2-digit',
++    hour12: false
++  });
++  const chunks = formatter.formatToParts(new Date(iso));
++  const grab = (type: string) => chunks.find((c) => c.type === type)?.value ?? '';
++  return `${grab('year')}-${grab('month')}-${grab('day')} ${grab('hour')}:${grab('minute')}`;
++}
++
++export default function RosterPage() {
++  const { concertId = 'c-1' } = useParams();
++  const { user } = useAuth();
++  const [roster, setRoster] = useState<Roster | null>(null);
++  const [loadError, setLoadError] = useState<string | null>(null);
++  const [error, setError] = useState<string | null>(null);
++  const [success, setSuccess] = useState<string | null>(null);
++  const [busy, setBusy] = useState(false);
++  const [candidateTarget, setCandidateTarget] = useState<{ songId: string; section: SectionCode } | null>(null);
++  const [candidates, setCandidates] = useState<CandidatesPayload | null>(null);
++  const [panelLoading, setPanelLoading] = useState(false);
++  const [panelError, setPanelError] = useState<string | null>(null);
++  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
++
++  const loadRoster = useCallback(async () => {
++    try {
++      const data = await apiFetch<Roster>(`/api/concerts/${concertId}/roster`);
++      setRoster(data);
++      setLoadError(null);
++    } catch (err) {
++      setLoadError(err instanceof ApiError ? err.message : '重唱名册加载失败');
++    }
++  }, [concertId]);
++
++  useEffect(() => {
++    void loadRoster();
++  }, [loadRoster]);
++
++  const canWrite = useCallback(
++    (section: SectionCode): boolean => {
++      if (!user) return false;
++      if (user.role === 'conductor') return true;
++      return user.role === 'section_lead' && user.section === section;
++    },
++    [user]
++  );
++
++  const closePanel = useCallback(() => {
++    setCandidateTarget(null);
++    setCandidates(null);
++    setPanelError(null);
++    setSelectedMemberId(null);
++    setPanelLoading(false);
++  }, []);
++
++  const openCandidates = useCallback(
++    async (songId: string, section: SectionCode) => {
++      setError(null);
++      setSuccess(null);
++      setCandidateTarget({ songId, section });
++      setCandidates(null);
++      setPanelError(null);
++      setSelectedMemberId(null);
++      setPanelLoading(true);
++      try {
++        const data = await apiFetch<CandidatesPayload>(
++          `/api/concerts/${concertId}/roster/candidates?songId=${encodeURIComponent(songId)}&section=${section}`
++        );
++        setCandidates(data);
++      } catch (err) {
++        setPanelError(err instanceof ApiError ? err.message : '候选名单加载失败');
++      } finally {
++        setPanelLoading(false);
++      }
++    },
++    [concertId]
++  );
++
++  const confirmAssign = useCallback(async () => {
++    if (!candidateTarget || !selectedMemberId) return;
++    setBusy(true);
++    setError(null);
++    setSuccess(null);
++    try {
++      await apiFetch(`/api/concerts/${concertId}/assignments`, {
++        method: 'POST',
++        headers: { 'Idempotency-Key': newIdempotencyKey() },
++        body: {
++          songId: candidateTarget.songId,
++          section: candidateTarget.section,
++          memberId: selectedMemberId
++        }
++      });
++      closePanel();
++      setSuccess('已安排重唱席位');
++      await loadRoster();
++    } catch (err) {
++      if (err instanceof ApiError) {
++        const payload = err.payload as { roster?: Roster } | null;
++        if (payload?.roster) setRoster(payload.roster);
++        setError(err.message);
++      } else {
++        setError('安排失败，请稍后再试');
++      }
++      closePanel();
++      await loadRoster();
++    } finally {
++      setBusy(false);
++    }
++  }, [candidateTarget, selectedMemberId, concertId, closePanel, loadRoster]);
++
++  const removeAssignment = useCallback(
++    async (assignmentId: string) => {
++      setBusy(true);
++      setError(null);
++      setSuccess(null);
++      try {
++        await apiFetch(`/api/concerts/${concertId}/assignments/${encodeURIComponent(assignmentId)}`, {
++          method: 'DELETE'
++        });
++        setSuccess('已移除排位并记录审计');
++        await loadRoster();
++      } catch (err) {
++        if (err instanceof ApiError) {
++          const payload = err.payload as { roster?: Roster } | null;
++          if (payload?.roster) setRoster(payload.roster);
++          setError(err.message);
++        } else {
++          setError('移除失败，请稍后再试');
++        }
++        await loadRoster();
++      } finally {
++        setBusy(false);
++      }
++    },
++    [concertId, loadRoster]
++  );
++
++  const targetSong = useMemo(
++    () => (candidateTarget && roster ? roster.songs.find((s) => s.id === candidateTarget.songId) ?? null : null),
++    [candidateTarget, roster]
++  );
++  const eligibleCount = candidates ? candidates.candidates.filter((c) => c.eligible).length : 0;
++
++  return (
++    <div className="page-body roster-page" data-testid="roster-page">
++      <div className="page-head">
++        <div>
++          <p className="eyebrow">重唱名册</p>
++          <h1>{roster ? roster.concert.title : '重唱名册'}</h1>
++          {roster && (
++            <div className="roster-meta">
++              <span>{roster.concert.venue}</span>
++              <span>{formatMoment(roster.concert.startsAt)}</span>
++              <span>每首四席：S 女高音 / A 女低音 / T 男高音 / B 男低音，每席至多一人</span>
++            </div>
++          )}
++        </div>
++        <a className="btn subtle" data-testid="export-roster" href={`/api/concerts/${concertId}/roster/export`}>
++          导出重唱名册 CSV
++        </a>
++      </div>
++
++      {(error || loadError) && (
++        <div className="banner error" role="alert" data-testid="error-banner">
++          {error ?? loadError}
++        </div>
++      )}
++      {success && (
++        <div className="banner success" role="status" data-testid="success-banner">
++          {success}
++        </div>
++      )}
++
++      {!roster && !loadError && <p className="muted">重唱名册加载中…</p>}
++
++      {roster && (
++        <>
++          <p className="muted small">
++            旧系统导出的排位原样保留（标记「旧系统」），warning 仅作提示，不阻断查看或显式移除。新排位按音域完整覆盖声部范围、每人每场最多 2 首、时间不重叠校验，以服务端返回为准。
++          </p>
++          {roster.songs.map((song) => (
++            <section className="song-card" data-testid={`song-${song.id}`} key={song.id}>
++              <header className="song-head">
++                <h2>
++                  {song.orderNo}.《{song.title}》
++                </h2>
++                <span className="time-chip">{formatWindow(song.callStart, song.callEnd)}</span>
++              </header>
++              <div className="seat-grid">
++                {SECTION_CODES.map((section) => {
++                  const seat = song.seats[section];
++                  const assignment = seat.assignment;
++                  const range = roster.sectionRanges[section];
++                  const writable = canWrite(section);
++                  return (
++                    <div className="seat-card" data-testid={`seat-${song.id}-${section}`} key={section}>
++                      <div className="seat-title">
++                        <span className="seat-char">{section}</span>
++                        <span>{PART_LABELS[section] ?? range.label}</span>
++                        <span className="seat-range">{range.display}</span>
++                      </div>
++                      {assignment ? (
++                        <div className="seat-body">
++                          <div className="occupant" data-testid={`occupant-${song.id}-${section}`}>
++                            {assignment.member.name}
++                          </div>
++                          <div className="muted small">
++                            主声部 {assignment.member.part} · 音域{' '}
++                            {rangeText(assignment.member.rangeLow, assignment.member.rangeHigh)}
++                          </div>
++                          {assignment.source === 'legacy' && <span className="legacy-tag">旧系统</span>}
++                          <div className="warning-row">
++                            {assignment.warnings.map((code) => (
++                              <span
++                                className="warning-badge"
++                                data-testid={`warning-${song.id}-${section}-${code}`}
++                                key={code}
++                              >
++                                {WARNING_LABELS[code] ?? code}
++                              </span>
++                            ))}
++                          </div>
++                          {writable && (
++                            <button
++                              type="button"
++                              className="btn small danger"
++                              data-testid={`remove-btn-${song.id}-${section}`}
++                              disabled={busy}
++                              onClick={() => {
++                                void removeAssignment(assignment.id);
++                              }}
++                            >
++                              移除
++                            </button>
++                          )}
++                        </div>
++                      ) : (
++                        <div className="seat-body">
++                          <div className="vacant">空缺</div>
++                          {writable && (
++                            <button
++                              type="button"
++                              className="btn small"
++                              data-testid={`assign-btn-${song.id}-${section}`}
++                              disabled={busy}
++                              onClick={() => {
++                                void openCandidates(song.id, section);
++                              }}
++                            >
++                              安排
++                            </button>
++                          )}
++                        </div>
++                      )}
++                    </div>
++                  );
++                })}
++              </div>
++            </section>
++          ))}
++        </>
++      )}
++
++      {candidateTarget && (
++        <div className="candidates-panel" data-testid="candidates-panel">
++          <div className="panel-head">
++            <h3>
++              选择团员 · {targetSong ? `《${targetSong.title}》` : candidateTarget.songId} ·{' '}
++              {candidateTarget.section} {roster?.sectionRanges[candidateTarget.section]?.label ?? ''}
++            </h3>
++            <button type="button" className="link-button dark" onClick={closePanel}>
++              取消
++            </button>
++          </div>
++          {panelLoading && <p className="muted">候选计算中…</p>}
++          {panelError && (
++            <div className="banner error" role="alert">
++              {panelError}
++            </div>
++          )}
++          {candidates && (
++            <>
++              <p className="muted small">
++                共 {candidates.candidates.length} 名团员，当前合格 {eligibleCount} 人；资格、冲突原因与已占首数均由服务端计算。
++              </p>
++              <ul className="candidate-list">
++                {candidates.candidates.map((candidate) => {
++                  const selected = selectedMemberId === candidate.member.id;
++                  return (
++                    <li key={candidate.member.id}>
++                      <button
++                        type="button"
++                        className={`candidate-row${selected ? ' selected' : ''}`}
++                        data-testid={`candidate-${candidate.member.id}`}
++                        data-eligible={candidate.eligible ? 'true' : 'false'}
++                        aria-pressed={selected}
++                        disabled={!candidate.eligible}
++                        onClick={() => {
++                          if (candidate.eligible) setSelectedMemberId(candidate.member.id);
++                        }}
++                      >
++                        <span className="candidate-name">
++                          {candidate.member.name}（{candidate.member.part}）
++                        </span>
++                        <span className="muted small">
++                          音域 {rangeText(candidate.member.rangeLow, candidate.member.rangeHigh)} · 已占{' '}
++                          {candidate.songCount} 首
++                        </span>
++                        {!candidate.eligible && (
++                          <span className="candidate-reason">
++                            {candidate.reasons.map((reason) => reason.message).join('；')}
++                          </span>
++                        )}
++                      </button>
++                    </li>
++                  );
++                })}
++              </ul>
++              <div className="panel-actions">
++                <button
++                  type="button"
++                  className="btn"
++                  data-testid="confirm-assign"
++                  disabled={!selectedMemberId || busy}
++                  onClick={() => {
++                    void confirmAssign();
++                  }}
++                >
++                  {busy ? '提交中…' : '确认安排'}
++                </button>
++              </div>
++            </>
++          )}
++        </div>
++      )}
++    </div>
++  );
++}
+diff --git a/src/roster.css b/src/roster.css
+new file mode 100644
+index 0000000..6c6f8de
+--- /dev/null
++++ b/src/roster.css
+@@ -0,0 +1,38 @@
++.roster-page { display: grid; gap: 16px; }
++.roster-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; color: var(--muted); font-size: 0.88rem; }
++.roster-banner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
++.song-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; }
++.song-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
++.song-head h2 { margin: 0; font-size: 1.08rem; }
++.time-chip { font-size: 0.82rem; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; }
++.seat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
++.seat-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 8px; background: #fff; }
++.seat-card:has(.seat-char) { min-height: 150px; }
++.seat-title { display: flex; align-items: center; gap: 8px; font-weight: 700; }
++.seat-char { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 0.85rem; }
++.seat-range { margin-left: auto; font-weight: 400; color: var(--muted); font-size: 0.76rem; }
++.seat-body { display: grid; gap: 6px; align-content: start; }
++.occupant { font-weight: 700; font-size: 1rem; }
++.vacant { color: var(--muted); }
++.small { font-size: 0.8rem; }
++.legacy-tag { display: inline-flex; width: fit-content; font-size: 0.72rem; color: #5a4a8a; background: #ece7f7; border-radius: 999px; padding: 1px 8px; }
++.warning-row { display: flex; flex-wrap: wrap; gap: 6px; }
++.warning-badge { font-size: 0.72rem; color: var(--warning); background: var(--warning-soft); border-radius: 999px; padding: 2px 8px; }
++.btn.small { padding: 5px 12px; font-size: 0.8rem; width: fit-content; }
++.candidates-panel { position: sticky; bottom: 16px; z-index: 5; background: var(--card); border: 1px solid #b7d9d5; border-radius: 14px; padding: 18px; box-shadow: 0 18px 40px rgba(29, 39, 51, 0.16); display: grid; gap: 12px; }
++.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
++.panel-head h3 { margin: 0; font-size: 1rem; }
++.candidate-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; max-height: 320px; overflow-y: auto; }
++.candidate-row { width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 8px 10px; cursor: pointer; display: grid; gap: 2px; color: var(--ink); }
++.candidate-row:hover:not(:disabled) { border-color: var(--accent); }
++.candidate-row:disabled { cursor: not-allowed; background: #f6f8fa; color: var(--muted); }
++.candidate-row.selected { border-color: var(--accent); background: var(--accent-soft); }
++.candidate-name { font-weight: 600; }
++.candidate-reason { font-size: 0.76rem; color: var(--warning); }
++.panel-actions { display: flex; justify-content: flex-end; gap: 10px; }
++.link-button.dark { color: var(--muted); }
++.audit-page { display: grid; gap: 16px; }
++.audit-page h1 { margin: 4px 0; }
++@media (max-width: 720px) {
++  .candidates-panel { position: static; }
++}

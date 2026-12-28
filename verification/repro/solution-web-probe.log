@@ -1,0 +1,30 @@
+# solution-web-probe
+# cmd: npm run dev:server + npm run dev:web（独立启动与 /api 代理）
+# exit: 0
+# elapsedMs: 0
+--- stdout ---
+WEB index=200 hasTitle=true proxiedHealth=200 {"ok":true,"service":"wuan-choir"}
+--- api log ---
+npm warn Unknown env config "minimum-release-age". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> wuan-choir@1.0.0 dev:server
+> tsx server/index.ts
+
+[wuan-choir] seed applied
+(node:34200) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[wuan-choir] ready on port 5982
+
+--- web log ---
+npm warn Unknown env config "minimum-release-age". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> wuan-choir@1.0.0 dev:web
+> vite --host WIN-CSK7PM8R800 --port 6197
+
+
+  VITE v5.4.21  ready in 2826 ms
+
+  ➜  Network: http://WIN-CSK7PM8R800:6197/
+
+--- stderr ---
+

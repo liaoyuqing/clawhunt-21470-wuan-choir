@@ -1,0 +1,58 @@
+# api-tests
+# exit=0 elapsedMs=48419
+
+
+ RUN  v2.1.9 <path>
+
+ ✓ verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > 匿名访问名册、候选、导出与审计均为 401 4521ms
+ ✓ verifier-tests/permissions.test.ts > 权限与角色（R1 + R3） > 未登录写接口全部 401（带键也不放行） 4649ms
+ ✓ verifier-tests/regression.test.ts > 旧接口回归：/api/members、/api/schedule 与导出不因重唱排位而变（R1 + R2） > members 响应字段与筛选：无参数 24 人，part/q 过滤与 filters 回显不变 5193ms
+ ✓ verifier-tests/idempotency.test.ts > 幂等键（R3） > 同键同体：回放原 201 结果与同一 assignment id，不产生第二条排位 5291ms
+ ✓ verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 新排位只看音域覆盖：主声部 A 的团员可进 S 席（主声部不是资格条件） 5419ms
+ ✓ verifier-tests/remove-audit.test.ts > 显式移除、warning 非阻断与审计（R2 + R3） > 旧排位可显式移除（warning 不阻断），移除后席位空缺且 warning 重算 5627ms
+ ✓ verifier-tests/permissions.test.ts > 权限与角色（R1 + R3） > 团员只读：读名册/候选/导出 200，POST 与 DELETE 均 403 forbidden_role 2415ms
+ ✓ verifier-tests/regression.test.ts > 旧接口回归：/api/members、/api/schedule 与导出不因重唱排位而变（R1 + R2） > schedule 响应字段与筛选：6 条、section 命中全员项、from/to 过滤 1829ms
+ ✓ verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > GET /api/concerts 返回 1 场音乐会且字段齐全 2472ms
+ ✓ verifier-tests/idempotency.test.ts > 幂等键（R3） > 同键异体：409 idempotency_key_conflict，不覆盖原排位、不返回旧 assignment 2465ms
+ ✓ verifier-tests/remove-audit.test.ts > 显式移除、warning 非阻断与审计（R2 + R3） > 更换须显式移除再新增：旧席移除后可合法换人，新席 source=new 无 warning 2428ms
+ ✓ verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 音域边界：覆盖即合格（含等号），任一端不覆盖即 422 4590ms
+ ✓ verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > 名册结构：3 首曲目按 orderNo、每首 S/A/T/B 四席、声部音域完整 3586ms
+ ✓ verifier-tests/permissions.test.ts > 权限与角色（R1 + R3） > 声部长只能改本声部：他部 POST/DELETE 403 forbidden_section，本声部可写 3471ms
+ ✓ verifier-tests/regression.test.ts > 旧接口回归：/api/members、/api/schedule 与导出不因重唱排位而变（R1 + R2） > CSV 导出保持表头与筛选行为（members 24 行 / schedule 6 行） 3558ms
+ ✓ verifier-tests/idempotency.test.ts > 幂等键（R3） > 业务失败也落幂等记录：同键同体回放原 409/422，同键异体 409 3661ms
+ ✓ verifier-tests/remove-audit.test.ts > 显式移除、warning 非阻断与审计（R2 + R3） > 新增后可显式移除；重复删除或未知 id 404 assignment_not_found 3451ms
+ ✓ verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 同一团员已在本曲目任一席：409 already_assigned（先于音域判断） 2386ms
+ ✓ verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > 6 条旧排位原样保留：id、曲目、声部、团员、来源、createdBy 为空 2087ms
+ ✓ verifier-tests/remove-audit.test.ts > 显式移除、warning 非阻断与审计（R2 + R3） > 审计：6 条 legacy_import、add 与 remove 均留痕，含被移除人与操作者 3359ms
+ ✓ verifier-tests/regression.test.ts > 旧接口回归：/api/members、/api/schedule 与导出不因重唱排位而变（R1 + R2） > 新增/移除重唱排位后，members 与 schedule 的响应完全不变 2847ms
+ ✓ verifier-tests/permissions.test.ts > 权限与角色（R1 + R3） > 审计仅指挥可读：声部长与团员 403 forbidden_role，指挥 200 2882ms
+ ✓ verifier-tests/idempotency.test.ts > 幂等键（R3） > 幂等键按登录人隔离：两个账号用同一个键各自独立 2802ms
+ ✓ verifier-tests/regression.test.ts > 旧接口回归：/api/members、/api/schedule 与导出不因重唱排位而变（R1 + R2） > 登录/退出/me 与 404 行为保持：错误码稳定 2574ms
+ ✓ verifier-tests/permissions.test.ts > 权限与角色（R1 + R3） > 越权请求不落排位、不写幂等记录：同键换合法声部后可用 2582ms
+ ✓ verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > 旧口径 warning 由服务端派生：苏念 over_two + time_overlap，温以宁 range_mismatch 2261ms
+ ✓ verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 每人每场最多 2 首：第 3 首被 409 over_two 拒绝，候选同步标记 3508ms
+ ✓ verifier-tests/idempotency.test.ts > 幂等键（R3） > 幂等记录持久化：重新打开同一 SQLite 文件后仍回放/仍冲突 2266ms
+ ✓ verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > 端点相接（s-1 10:30 与 s-2 10:30）不算重叠；s-1 与 s-3 相交才算 1985ms
+ ✓ verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > 未知音乐会 404，未知曲目 404，非法声部 400 2130ms
+ ✓ verifier-tests/idempotency.test.ts > 幂等键（R3） > 同键同体跨不同领位不串：新键可正常写入另一空席 2580ms
+ ✓ verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 时间严格相交：409 time_overlap；端点相接不算重叠（201） 2216ms
+ ✓ verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 候选：24 人全员返回、资格与 reasons 顺序、已占首数与 songIds 1556ms
+ ✓ verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 请求校验：缺键/空键/超长键 400，字段缺失或非法 400，不存在资源 404，座位占用 409 带最新名册 7124ms
+
+ Test Files  6 passed (6)
+      Tests  34 passed (34)
+   Start at  04:17:51
+   Duration  42.55s (transform 1.16s, setup 0ms, collect 31.53s, tests 111.79s, environment 2ms, prepare 8.59s)
+
+(node:50736) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59892) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25680) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:52444) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:53804) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38880) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,39 @@
+# M10 API 跳过角色校验（只靠前端隐藏按钮）
+# target: verifier-tests/permissions.test.ts -t 团员只读
+# exitCode: 1
+
+
+ RUN  v2.1.9 <app>
+
+ × verifier-tests/permissions.test.ts > 权限与角色（R1 + R3） > 团员只读：读名册/候选/导出 200，POST 与 DELETE 均 403 forbidden_role 634ms
+   → expected 201 to be 403 // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  04:28:34
+   Duration  68.51s (transform 306ms, setup 0ms, collect 818ms, tests 636ms, environment 0ms, prepare 178ms)
+
+
+(node:18264) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier-tests/permissions.test.ts > 权限与角色（R1 + R3） > 团员只读：读名册/候选/导出 200，POST 与 DELETE 均 403 forbidden_role
+AssertionError: expected 201 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 201
+
+ ❯ verifier-tests/permissions.test.ts:29:26
+     27|       expect((await req(ctx, tuan).get('/api/concerts/c-1/roster/expor…
+     28|       const add = await addAssignment(ctx, tuan, { songId: 's-1', sect…
+     29|       expect(add.status).toBe(403);
+       |                          ^
+     30|       expect(add.body.error.code).toBe('forbidden_role');
+     31|       const del = await req(ctx, tuan).del('/api/concerts/c-1/assignme…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

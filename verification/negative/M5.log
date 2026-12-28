@@ -1,0 +1,39 @@
+# M5 导入旧排位时自动跳过音域不全/冲突条目
+# target: verifier-tests/roster-legacy.test.ts -t 6 条旧排位原样保留
+# exitCode: 1
+
+
+ RUN  v2.1.9 <app>
+
+ × verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > 6 条旧排位原样保留：id、曲目、声部、团员、来源、createdBy 为空 52214ms
+   → expected [ { id: 'legacy-01', …(7) }, …(3) ] to have a length of 6 but got 4
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  04:24:52
+   Duration  62.83s (transform 512ms, setup 0ms, collect 1.76s, tests 52.22s, environment 0ms, prepare 167ms)
+
+
+(node:18024) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > 6 条旧排位原样保留：id、曲目、声部、团员、来源、createdBy 为空
+AssertionError: expected [ { id: 'legacy-01', …(7) }, …(3) ] to have a length of 6 but got 4
+
+- Expected
++ Received
+
+- 6
++ 4
+
+ ❯ verifier-tests/roster-legacy.test.ts:83:27
+     81|         Object.values(s.seats).map((seat: any) => seat.assignment).fil…
+     82|       );
+     83|       expect(assignments).toHaveLength(6);
+       |                           ^
+     84|       for (const [id, songId, section, memberId, memberName] of LEGACY…
+     85|         const a = seatOf(roster, songId, section);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

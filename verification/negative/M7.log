@@ -1,0 +1,71 @@
+# M7 幂等只按内存/不持久化（不回填已存在的键记录）
+# target: verifier-tests/idempotency.test.ts -t 同键同体：回放原 201
+# exitCode: 1
+
+
+ RUN  v2.1.9 <app>
+
+ × verifier-tests/idempotency.test.ts > 幂等键（R3） > 同键同体：回放原 201 结果与同一 assignment id，不产生第二条排位 753ms
+   → expected 500 to be 201 // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  04:26:17
+   Duration  18.34s (transform 354ms, setup 0ms, collect 1.07s, tests 756ms, environment 0ms, prepare 553ms)
+
+
+(node:2696) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | verifier-tests/idempotency.test.ts > 幂等键（R3） > 同键同体：回放原 201 结果与同一 assignment id，不产生第二条排位
+[wuan-choir] constraint fallback failed Error: UNIQUE constraint failed: idempotency_keys.user_id, idempotency_keys.key
+    at Module.insertIdempotencyRecord (<app>\server\roster.ts:453:5)
+    at <app>\server\rosterRoutes.ts:298:11
+    at Layer.handle [as handle_request] (<app>\node_modules\express\lib\router\layer.js:95:5)
+    at next (<app>\node_modules\express\lib\router\route.js:149:13)
+    at requireAuth (<app>\server\auth.ts:101:3)
+    at Layer.handle [as handle_request] (<app>\node_modules\express\lib\router\layer.js:95:5)
+    at next (<app>\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (<app>\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (<app>\node_modules\express\lib\router\layer.js:95:5)
+    at <app>\node_modules\express\lib\router\index.js:284:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1555,
+  errstr: 'constraint failed'
+}
+[wuan-choir] add assignment failed Error: UNIQUE constraint failed: idempotency_keys.user_id, idempotency_keys.key
+    at Module.insertIdempotencyRecord (<app>\server\roster.ts:453:5)
+    at <app>\server\rosterRoutes.ts:239:9
+    at Layer.handle [as handle_request] (<app>\node_modules\express\lib\router\layer.js:95:5)
+    at next (<app>\node_modules\express\lib\router\route.js:149:13)
+    at requireAuth (<app>\server\auth.ts:101:3)
+    at Layer.handle [as handle_request] (<app>\node_modules\express\lib\router\layer.js:95:5)
+    at next (<app>\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (<app>\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (<app>\node_modules\express\lib\router\layer.js:95:5)
+    at <app>\node_modules\express\lib\router\index.js:284:15 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1555,
+  errstr: 'constraint failed'
+}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier-tests/idempotency.test.ts > 幂等键（R3） > 同键同体：回放原 201 结果与同一 assignment id，不产生第二条排位
+AssertionError: expected 500 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 500
+
+ ❯ verifier-tests/idempotency.test.ts:16:29
+     14|       expect(first.body.assignment.createdBy).toBeTruthy();
+     15|       const second = await addAssignment(ctx, zhihui, body, 'idem-same…
+     16|       expect(second.status).toBe(201);
+       |                             ^
+     17|       expect(second.headers['idempotency-replayed']).toBe('true');
+     18|       expect(second.body.assignment.id).toBe(id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

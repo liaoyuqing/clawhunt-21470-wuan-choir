@@ -1,0 +1,8 @@
+# typecheck
+# exit=0 elapsedMs=22825
+
+
+> wuan-choir@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit
+
+npm warn Unknown env config "minimum-release-age". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.

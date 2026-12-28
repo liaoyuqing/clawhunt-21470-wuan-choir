@@ -1,0 +1,26 @@
+# initial-digest-2
+# cmd: npm run seed:digest
+# exit: 0
+# elapsedMs: 4952
+--- stdout ---
+
+> wuan-choir@1.0.0 seed:digest
+> tsx seed/digest.ts
+
+{
+  "members": 24,
+  "sections": 4,
+  "concerts": 1,
+  "songs": 3,
+  "rehearsals": 6,
+  "accounts": 7,
+  "legacy": 6,
+  "legacySource": "file",
+  "digest": "50f8c74d79737178"
+}
+
+--- stderr ---
+npm warn Unknown env config "minimum-release-age". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+(node:33008) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+

@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {
+      "name": "typecheck",
+      "exitCode": 0,
+      "elapsedMs": 22826
+    },
+    {
+      "name": "build",
+      "exitCode": 0,
+      "elapsedMs": 15250
+    },
+    {
+      "name": "api-tests",
+      "exitCode": 0,
+      "elapsedMs": 48420
+    },
+    {
+      "name": "e2e-tests",
+      "exitCode": 0,
+      "elapsedMs": 45377
+    },
+    {
+      "name": "concurrency-tests",
+      "exitCode": 0,
+      "elapsedMs": 17173
+    },
+    {
+      "name": "mutation-tests",
+      "exitCode": 0,
+      "elapsedMs": 701286
+    }
+  ],
+  "ok": true,
+  "appDir": "provided",
+  "api": 0,
+  "e2e": 0,
+  "concurrency": 0,
+  "mutations": 0
+}

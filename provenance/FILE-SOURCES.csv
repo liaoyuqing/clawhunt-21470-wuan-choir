@@ -1,0 +1,124 @@
+﻿path,category,author,source,license,ai_training,ai_eval,ai_rewrite,note
+.gitignore,文档/数据,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+LICENSE,许可证文本（MIT）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+LICENSE-DOCS,许可证文本（CC BY 4.0）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+README.md,文档/数据,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+provenance/AUTHORIZATION.md,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+provenance/FILE-SOURCES.csv,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+provenance/README.md,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+provenance/THIRD-PARTY.csv,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+provenance/ac5-provenance.txt,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+solution/README.md,文档（参考成品说明）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+solution/solution.patch,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+solution/wuan_choir/seed/digest.ts,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+solution/wuan_choir/seed/seed.ts,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+solution/wuan_choir/server/app.ts,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+solution/wuan_choir/server/csv.ts,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+solution/wuan_choir/server/db.ts,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+solution/wuan_choir/server/roster.ts,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+solution/wuan_choir/server/rosterRoutes.ts,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+solution/wuan_choir/src/App.tsx,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+solution/wuan_choir/src/pages/AuditPage.tsx,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+solution/wuan_choir/src/pages/RosterPage.tsx,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+solution/wuan_choir/src/roster.css,参考成品（代码/补丁）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+task/README.md,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+task/acceptance-criteria.md,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+task/changes-summary.md,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+task/contract.md,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+task/r1-original.md,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+task/r2-original.md,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+task/r3-original.md,文档（题面/契约/来源）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+tools/check-package.mjs,交付包自检脚本,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+verification/README.md,文档（证据索引）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/ac5-provenance.txt,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/api-tests.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/build.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/concurrency-summary.json,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/concurrency-tests.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/e2e-summary.json,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/e2e-tests.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/install.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/mutation-tests.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/run-summary.json,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/screenshots/audit-conductor.png,验证截图（本项目界面）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/screenshots/members-filtered.png,验证截图（本项目界面）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/screenshots/roster-conflict-error.png,验证截图（本项目界面）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/screenshots/roster-initial.png,验证截图（本项目界面）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/screenshots/roster-member-readonly.png,验证截图（本项目界面）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/screenshots/roster-section-lead.png,验证截图（本项目界面）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/acceptance/typecheck.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/check-package-output.txt,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/M1.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/M10.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/M11.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/M2.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/M3.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/M4.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/M5.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/M6.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/M7.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/M8.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/M9.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/negative/mutations-summary.json,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/initial-build.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/initial-digest-1.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/initial-digest-2.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/initial-install.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/initial-reset.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/initial-server-probe.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/initial-test.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/initial-typecheck.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/initial-web-probe.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/repro-summary.json,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/solution-build.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/solution-digest-1.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/solution-digest-2.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/solution-install.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/solution-reset.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/solution-server-probe.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/solution-test.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/solution-typecheck.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verification/repro/solution-web-probe.log,验证证据（真实运行输出）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verifier/README.md,文档（verifier 说明）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+verifier/concurrency.mjs,verifier（测试代码）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+verifier/e2e/pages.mjs,verifier（测试代码）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+verifier/mutations.mjs,verifier（测试代码）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+verifier/run.mjs,verifier（测试代码）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+verifier/tests/helpers.ts,verifier（测试代码）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+verifier/tests/idempotency.test.ts,verifier（测试代码）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+verifier/tests/permissions.test.ts,verifier（测试代码）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+verifier/tests/regression.test.ts,verifier（测试代码）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+verifier/tests/remove-audit.test.ts,verifier（测试代码）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+verifier/tests/roster-legacy.test.ts,verifier（测试代码）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+verifier/tests/rules.test.ts,verifier（测试代码）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/README.md,文档（初始工程说明）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+workspace/wuan_choir/index.html,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/package-lock.json,工程配置/清单,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/package.json,工程配置/清单,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/seed/data.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/seed/digest.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/seed/legacy-roster.json,合成数据（旧排位导出夹具）,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,CC BY 4.0,允许（CC BY 4.0）,允许（CC BY 4.0）,允许（CC BY 4.0）,保留署名 LumenWorks 与许可声明
+workspace/wuan_choir/seed/reset.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/seed/seed.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/server/app.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/server/auth.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/server/config.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/server/db.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/server/index.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/src/App.tsx,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/src/api.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/src/auth.tsx,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/src/lib/format.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/src/main.tsx,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/src/pages/LoginPage.tsx,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/src/pages/MembersPage.tsx,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/src/pages/SchedulePage.tsx,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/src/styles.css,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/src/vite-env.d.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/tests/auth.test.ts,初始工程旧测试,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/tests/helpers.ts,初始工程旧测试,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/tests/members.test.ts,初始工程旧测试,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/tests/schedule.test.ts,初始工程旧测试,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/tsconfig.json,工程配置/清单,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/tsconfig.server.json,工程配置/清单,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明
+workspace/wuan_choir/vite.config.ts,初始工程代码,LumenWorks delivery-21470,原创合成（本交付编写；生成过程使用 AI 辅助编码并真实运行验证）,MIT,允许（MIT）,允许（MIT）,允许（MIT）,保留版权与许可声明

@@ -1,0 +1,22 @@
+# initial-build
+# cmd: npm run build
+# exit: 0
+# elapsedMs: 9836
+--- stdout ---
+
+> wuan-choir@1.0.0 build
+> tsc -p tsconfig.server.json --noEmit && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 40 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.31 kB
+dist/assets/index-ZMi4XfKU.css    4.48 kB │ gzip:  1.59 kB
+dist/assets/index-Bo9YeoEd.js   172.79 kB │ gzip: 56.48 kB
+✓ built in 2.03s
+
+--- stderr ---
+npm warn Unknown env config "minimum-release-age". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+

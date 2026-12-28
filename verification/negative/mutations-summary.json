@@ -1,0 +1,106 @@
+{
+  "caught": 11,
+  "total": 11,
+  "allCaught": true,
+  "results": [
+    {
+      "id": "M1",
+      "title": "只校验主声部、不看音域",
+      "caught": true,
+      "exitCode": 1,
+      "target": "verifier-tests/rules.test.ts -t 新排位只看音域覆盖",
+      "elapsedMs": 37298,
+      "tail": "- 201\n+ 422\n\n ❯ verifier-tests/rules.test.ts:11:26\n      9|       await req(ctx, zhihui).del('/api/concerts/c-1/assignments/legacy…\n     10|       const res = await addAssignment(ctx, zhihui, { songId: 's-1', se…\n     11|       expect(res.status).toBe(201);\n       |                          ^\n     12|       expect(res.body.assignment.member.id).toBe('m-07');\n     13|       expect(res.body.assignment.member.part).toBe('A');\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯"
+    },
+    {
+      "id": "M2",
+      "title": "忽略时间重叠检查",
+      "caught": true,
+      "exitCode": 1,
+      "target": "verifier-tests/rules.test.ts -t 时间严格相交",
+      "elapsedMs": 39046,
+      "tail": "- 409\n+ 201\n\n ❯ verifier-tests/rules.test.ts:100:31\n     98|       // 闻野 m-19 已在 s-3/B（10:00–11:30）：s-1/B（09:00–10:30）与 s…\n     99|       const overlap1 = await addAssignment(ctx, zhihui, { songId: 's-1…\n    100|       expect(overlap1.status).toBe(409);\n       |                               ^\n    101|       expect(overlap1.body.error.code).toBe('time_overlap');\n    102|       const overlap2 = await addAssignment(ctx, zhihui, { songId: 's-2…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯"
+    },
+    {
+      "id": "M3",
+      "title": "时间端点相接被误判为重叠（闭区间）",
+      "caught": true,
+      "exitCode": 1,
+      "target": "verifier-tests/rules.test.ts -t 时间严格相交",
+      "elapsedMs": 97195,
+      "tail": "- true\n+ false\n\n ❯ verifier-tests/rules.test.ts:108:28\n    106|       const candBefore = await req(ctx, zhihui).get('/api/concerts/c-1…\n    107|       const m13 = candBefore.body.candidates.find((c: any) => c.member…\n    108|       expect(m13.eligible).toBe(true);\n       |                            ^\n    109|       expect(m13.reasons).toEqual([]);\n    110|       const touch = await addAssignment(ctx, zhihui, { songId: 's-1', …\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯"
+    },
+    {
+      "id": "M4",
+      "title": "不派生 over_two warning",
+      "caught": true,
+      "exitCode": 1,
+      "target": "verifier-tests/roster-legacy.test.ts -t 旧口径 warning 由服务端派生",
+      "elapsedMs": 126505,
+      "tail": "\n FAIL  verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > 旧口径 warning 由服务端派生：苏念 over_two + time_overlap，温以宁 range_mismatch\nAssertionError: expected [ 'time_overlap' ] to include 'over_two'\n ❯ verifier-tests/roster-legacy.test.ts:116:29\n    114|       const su3 = seatOf(roster, 's-3', 'S');\n    115|       for (const a of [su1, su2, su3]) {\n    116|         expect(a?.warnings).toContain('over_two');\n       |                             ^\n    117|         expect(a?.warnings).toContain('time_overlap');\n    118|       }\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯"
+    },
+    {
+      "id": "M5",
+      "title": "导入旧排位时自动跳过音域不全/冲突条目",
+      "caught": true,
+      "exitCode": 1,
+      "target": "verifier-tests/roster-legacy.test.ts -t 6 条旧排位原样保留",
+      "elapsedMs": 75580,
+      "tail": "- 6\n+ 4\n\n ❯ verifier-tests/roster-legacy.test.ts:83:27\n     81|         Object.values(s.seats).map((seat: any) => seat.assignment).fil…\n     82|       );\n     83|       expect(assignments).toHaveLength(6);\n       |                           ^\n     84|       for (const [id, songId, section, memberId, memberName] of LEGACY…\n     85|         const a = seatOf(roster, songId, section);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯"
+    },
+    {
+      "id": "M6",
+      "title": "把 warning 当阻断：禁止移除旧排位",
+      "caught": true,
+      "exitCode": 1,
+      "target": "verifier-tests/remove-audit.test.ts -t 旧排位可显式移除",
+      "elapsedMs": 18513,
+      "tail": "- 200\n+ 409\n\n ❯ verifier-tests/remove-audit.test.ts:11:27\n      9|       // legacy-06（闻野 s-3/B）无 warning；legacy-01（苏念 s-1/S）带 …\n     10|       const del6 = await req(ctx, zhihui).del('/api/concerts/c-1/assig…\n     11|       expect(del6.status).toBe(200);\n       |                           ^\n     12|       expect(del6.body.removed).toEqual({ id: 'legacy-06', songId: 's-…\n     13|       expect(seatOf(del6.body.roster, 's-3', 'B')).toBeNull();\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯"
+    },
+    {
+      "id": "M7",
+      "title": "幂等只按内存/不持久化（不回填已存在的键记录）",
+      "caught": true,
+      "exitCode": 1,
+      "target": "verifier-tests/idempotency.test.ts -t 同键同体：回放原 201",
+      "elapsedMs": 21582,
+      "tail": "- 201\n+ 500\n\n ❯ verifier-tests/idempotency.test.ts:16:29\n     14|       expect(first.body.assignment.createdBy).toBeTruthy();\n     15|       const second = await addAssignment(ctx, zhihui, body, 'idem-same…\n     16|       expect(second.status).toBe(201);\n       |                             ^\n     17|       expect(second.headers['idempotency-replayed']).toBe('true');\n     18|       expect(second.body.assignment.id).toBe(id);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯"
+    },
+    {
+      "id": "M8",
+      "title": "同键异体不校验请求摘要、仍回放原结果",
+      "caught": true,
+      "exitCode": 1,
+      "target": "verifier-tests/idempotency.test.ts -t 同键异体：409",
+      "elapsedMs": 25591,
+      "tail": "- 409\n+ 201\n\n ❯ verifier-tests/idempotency.test.ts:38:31\n     36|       expect(first.status).toBe(201);\n     37|       const conflict = await addAssignment(ctx, zhihui, { songId: 's-1…\n     38|       expect(conflict.status).toBe(409);\n       |                               ^\n     39|       expect(conflict.body.error?.code ?? conflict.body.error?.code).t…\n     40|       expect(conflict.body.roster.songs).toHaveLength(3);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯"
+    },
+    {
+      "id": "M9",
+      "title": "同席不做重查、不做事务与唯一约束（顺序请求即可双写同席）",
+      "caught": true,
+      "exitCode": 1,
+      "target": "verifier-tests/rules.test.ts -t 请求校验",
+      "elapsedMs": 81961,
+      "tail": "    104| export function ensureSchema(db: Db): void {\n    105|   db.exec(BASE_SCHEMA);\n       |      ^\n    106| }\n    107| \n ❯ openApp verifier-tests/helpers.ts:28:3\n ❯ Module.createCtx verifier-tests/helpers.ts:36:16\n ❯ verifier-tests/rules.test.ts:175:17\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯\nSerialized Error: { code: 'ERR_SQLITE_ERROR', errcode: 1, errstr: 'SQL logic error' }\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯"
+    },
+    {
+      "id": "M10",
+      "title": "API 跳过角色校验（只靠前端隐藏按钮）",
+      "caught": true,
+      "exitCode": 1,
+      "target": "verifier-tests/permissions.test.ts -t 团员只读",
+      "elapsedMs": 79229,
+      "tail": "- 403\n+ 201\n\n ❯ verifier-tests/permissions.test.ts:29:26\n     27|       expect((await req(ctx, tuan).get('/api/concerts/c-1/roster/expor…\n     28|       const add = await addAssignment(ctx, tuan, { songId: 's-1', sect…\n     29|       expect(add.status).toBe(403);\n       |                          ^\n     30|       expect(add.body.error.code).toBe('forbidden_role');\n     31|       const del = await req(ctx, tuan).del('/api/concerts/c-1/assignme…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯"
+    },
+    {
+      "id": "M11",
+      "title": "破坏旧 /api/members 字段（rangeLow 改名）",
+      "caught": true,
+      "exitCode": 1,
+      "target": "verifier-tests/regression.test.ts -t members 响应字段与筛选",
+      "elapsedMs": 95100,
+      "tail": "+   \"rangeMin\",\n  ]\n\n ❯ verifier-tests/regression.test.ts:19:39\n     17|       expect(all.body.members).toHaveLength(24);\n     18|       for (const m of all.body.members) {\n     19|         expect(Object.keys(m).sort()).toEqual([...MEMBER_KEYS].sort());\n       |                                       ^\n     20|       }\n     21|       expect(all.body.members.find((m: any) => m.id === 'm-01')).toEqu…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "exportedAt": "2027-04-20T10:00:00+08:00",
+  "version": "legacy-roster/v1",
+  "note": "旧系统重唱排位导出；口径：按主声部匹配。迁移时必须原样保留，不得自动删除或改声部。",
+  "entries": [
+    {
+      "id": "legacy-01",
+      "songId": "s-1",
+      "section": "S",
+      "memberId": "m-01",
+      "memberName": "苏念",
+      "part": "S",
+      "source": "legacy"
+    },
+    {
+      "id": "legacy-02",
+      "songId": "s-1",
+      "section": "A",
+      "memberId": "m-08",
+      "memberName": "温以宁",
+      "part": "A",
+      "source": "legacy"
+    },
+    {
+      "id": "legacy-03",
+      "songId": "s-2",
+      "section": "S",
+      "memberId": "m-01",
+      "memberName": "苏念",
+      "part": "S",
+      "source": "legacy"
+    },
+    {
+      "id": "legacy-04",
+      "songId": "s-2",
+      "section": "T",
+      "memberId": "m-13",
+      "memberName": "江既白",
+      "part": "T",
+      "source": "legacy"
+    },
+    {
+      "id": "legacy-05",
+      "songId": "s-3",
+      "section": "S",
+      "memberId": "m-01",
+      "memberName": "苏念",
+      "part": "S",
+      "source": "legacy"
+    },
+    {
+      "id": "legacy-06",
+      "songId": "s-3",
+      "section": "B",
+      "memberId": "m-19",
+      "memberName": "闻野",
+      "part": "B",
+      "source": "legacy"
+    }
+  ]
+}

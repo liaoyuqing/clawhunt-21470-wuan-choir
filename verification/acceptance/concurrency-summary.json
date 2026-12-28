@@ -1,0 +1,117 @@
+{
+  "passed": 22,
+  "failed": 0,
+  "total": 22,
+  "results": [
+    {
+      "name": "并发同席（4 笔）：恰好一笔 201、三笔 409",
+      "ok": true,
+      "detail": "[201,409,409,409]"
+    },
+    {
+      "name": "并发同席：失败方均为 seat_taken 且带最新名册",
+      "ok": true,
+      "detail": "seat_taken,seat_taken,seat_taken"
+    },
+    {
+      "name": "并发同席：s-2/A 只有一名在席",
+      "ok": true,
+      "detail": "m-07"
+    },
+    {
+      "name": "准备：移除 legacy-01",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "准备：移除 legacy-02",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "并发同人同曲两席：恰好一笔 201、一笔 409",
+      "ok": true,
+      "detail": "[201,409]"
+    },
+    {
+      "name": "并发同人同曲两席：失败方为 already_assigned 且带名册",
+      "ok": true,
+      "detail": "already_assigned"
+    },
+    {
+      "name": "并发同人同曲两席：m-07 在 s-1 只出现一次",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "并发同键同体：两笔都 201",
+      "ok": true,
+      "detail": "201/201"
+    },
+    {
+      "name": "并发同键同体：assignment id 相同",
+      "ok": true,
+      "detail": "as-a4dceaae-791b-4343-ac1f-83bb5bc68335/as-a4dceaae-791b-4343-ac1f-83bb5bc68335"
+    },
+    {
+      "name": "并发同键同体：恰好一笔是回放",
+      "ok": true,
+      "detail": "null/true"
+    },
+    {
+      "name": "并发同键同体：s-1/B 只有一条排位",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "并发时间相交：恰好一笔 201、一笔 409",
+      "ok": true,
+      "detail": "[201,409]"
+    },
+    {
+      "name": "并发时间相交：失败方为 time_overlap 且带名册",
+      "ok": true,
+      "detail": "time_overlap"
+    },
+    {
+      "name": "并发时间相交：m-15 只占一首",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "重启后服务就绪",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重启后同键同体：仍回放 201 与同一 assignment id",
+      "ok": true,
+      "detail": "201/true/as-a4dceaae-791b-4343-ac1f-83bb5bc68335"
+    },
+    {
+      "name": "重启后同键异体：仍 409 idempotency_key_conflict",
+      "ok": true,
+      "detail": "409/idempotency_key_conflict"
+    },
+    {
+      "name": "最终名册：共 8 条排位（6 旧 − 2 移除 + 4 新增）",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "最终名册：席位无重复",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "最终名册：同曲同成员无重复",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "最终名册：m-15 只占一首（s-1/T 或 s-3/T）",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

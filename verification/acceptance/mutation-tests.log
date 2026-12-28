@@ -1,0 +1,15 @@
+# mutation-tests
+# exit=0 elapsedMs=701283
+
+CAUGHT M1 只校验主声部、不看音域 :: exit=1 (37298ms)
+CAUGHT M2 忽略时间重叠检查 :: exit=1 (39046ms)
+CAUGHT M3 时间端点相接被误判为重叠（闭区间） :: exit=1 (97195ms)
+CAUGHT M4 不派生 over_two warning :: exit=1 (126505ms)
+CAUGHT M5 导入旧排位时自动跳过音域不全/冲突条目 :: exit=1 (75580ms)
+CAUGHT M6 把 warning 当阻断：禁止移除旧排位 :: exit=1 (18513ms)
+CAUGHT M7 幂等只按内存/不持久化（不回填已存在的键记录） :: exit=1 (21582ms)
+CAUGHT M8 同键异体不校验请求摘要、仍回放原结果 :: exit=1 (25591ms)
+CAUGHT M9 同席不做重查、不做事务与唯一约束（顺序请求即可双写同席） :: exit=1 (81961ms)
+CAUGHT M10 API 跳过角色校验（只靠前端隐藏按钮） :: exit=1 (79229ms)
+CAUGHT M11 破坏旧 /api/members 字段（rangeLow 改名） :: exit=1 (95100ms)
+MUTATION_SUMMARY {"caught":11,"total":11,"allCaught":true}

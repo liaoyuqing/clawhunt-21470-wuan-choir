@@ -1,0 +1,84 @@
+# initial-test
+# cmd: npm test
+# exit: 0
+# elapsedMs: 37279
+--- stdout ---
+
+> wuan-choir@1.0.0 test
+> vitest run tests
+
+
+ RUN  v2.1.9 <path>
+
+ ✓ tests/schedule.test.ts (3 tests) 1367ms
+   ✓ 排练日程（旧接口） > 返回 6 个排练时段与既有字段 548ms
+   ✓ 排练日程（旧接口） > 按声部与时间筛选 404ms
+   ✓ 排练日程（旧接口） > 导出日程 CSV 413ms
+ ✓ tests/auth.test.ts (3 tests) 1565ms
+   ✓ 登录会话 > 用种子账号登录并返回当前用户 536ms
+   ✓ 登录会话 > 拒绝错误密码与匿名访问 533ms
+   ✓ 登录会话 > 退出登录后会话失效 491ms
+ ✓ tests/members.test.ts (4 tests) 1812ms
+   ✓ 团员名单（旧接口） > 返回 24 名团员与既有字段 555ms
+   ✓ 团员名单（旧接口） > 按声部与姓名筛选 492ms
+   ✓ 团员名单（旧接口） > 导出团员 CSV 并沿用筛选 462ms
+
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  03:54:23
+   Duration  25.08s (transform 1.01s, setup 0ms, collect 8.91s, tests 4.74s, environment 2ms, prepare 4.00s)
+
+
+--- stderr ---
+npm warn Unknown env config "minimum-release-age". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+(node:51352) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46600) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34340) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+===== 终态复跑（仓库终态测试文件，仅变量改名，行为不变）=====
+# exit: 0
+node.exe : npm warn Unknown env config "minimum-release-age". This will stop working in the next major version of npm. 
+See `npm help npmrc` for supported config options.
+所在位置 行:1 字符: 1
++ & "<path>" "<path>" te ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm warn Unknow...config options.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+> wuan-choir@1.0.0 test
+> vitest run tests
+
+
+ RUN  v2.1.9 <path>
+
+(node:57908) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32448) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26056) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/auth.test.ts (3 tests) 1141ms
+   ✓ 登录会话 > 用种子账号登录并返回当前用户 478ms
+   ✓ 登录会话 > 退出登录后会话失效 369ms
+ ✓ tests/schedule.test.ts (3 tests) 1161ms
+   ✓ 排练日程（旧接口） > 返回 6 个排练时段与既有字段 478ms
+   ✓ 排练日程（旧接口） > 按声部与时间筛选 316ms
+   ✓ 排练日程（旧接口） > 导出日程 CSV 363ms
+ ✓ tests/members.test.ts (4 tests) 1446ms
+   ✓ 团员名单（旧接口） > 返回 24 名团员与既有字段 467ms
+   ✓ 团员名单（旧接口） > 按声部与姓名筛选 329ms
+   ✓ 团员名单（旧接口） > 导出团员 CSV 并沿用筛选 355ms
+
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  04:16:19
+   Duration  14.28s (transform 680ms, setup 0ms, collect 4.71s, tests 3.75s, environment 27ms, prepare 1.44s)
+
+
+# exit: 0
+

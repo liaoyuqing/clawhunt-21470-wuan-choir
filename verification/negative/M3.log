@@ -1,0 +1,39 @@
+# M3 时间端点相接被误判为重叠（闭区间）
+# target: verifier-tests/rules.test.ts -t 时间严格相交
+# exitCode: 1
+
+
+ RUN  v2.1.9 <app>
+
+ × verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 时间严格相交：409 time_overlap；端点相接不算重叠（201） 397ms
+   → expected false to be true // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  04:21:09
+   Duration  84.08s (transform 324ms, setup 0ms, collect 836ms, tests 399ms, environment 0ms, prepare 184ms)
+
+
+(node:34956) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 时间严格相交：409 time_overlap；端点相接不算重叠（201）
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ verifier-tests/rules.test.ts:108:28
+    106|       const candBefore = await req(ctx, zhihui).get('/api/concerts/c-1…
+    107|       const m13 = candBefore.body.candidates.find((c: any) => c.member…
+    108|       expect(m13.eligible).toBe(true);
+       |                            ^
+    109|       expect(m13.reasons).toEqual([]);
+    110|       const touch = await addAssignment(ctx, zhihui, { songId: 's-1', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

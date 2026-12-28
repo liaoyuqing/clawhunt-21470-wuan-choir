@@ -1,0 +1,39 @@
+# M6 把 warning 当阻断：禁止移除旧排位
+# target: verifier-tests/remove-audit.test.ts -t 旧排位可显式移除
+# exitCode: 1
+
+
+ RUN  v2.1.9 <app>
+
+ × verifier-tests/remove-audit.test.ts > 显式移除、warning 非阻断与审计（R2 + R3） > 旧排位可显式移除（warning 不阻断），移除后席位空缺且 warning 重算 3848ms
+   → expected 409 to be 200 // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  04:25:59
+   Duration  14.77s (transform 598ms, setup 0ms, collect 1.82s, tests 3.85s, environment 1ms, prepare 278ms)
+
+
+(node:10844) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier-tests/remove-audit.test.ts > 显式移除、warning 非阻断与审计（R2 + R3） > 旧排位可显式移除（warning 不阻断），移除后席位空缺且 warning 重算
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ verifier-tests/remove-audit.test.ts:11:27
+      9|       // legacy-06（闻野 s-3/B）无 warning；legacy-01（苏念 s-1/S）带 …
+     10|       const del6 = await req(ctx, zhihui).del('/api/concerts/c-1/assig…
+     11|       expect(del6.status).toBe(200);
+       |                           ^
+     12|       expect(del6.body.removed).toEqual({ id: 'legacy-06', songId: 's-…
+     13|       expect(seatOf(del6.body.roster, 's-3', 'B')).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

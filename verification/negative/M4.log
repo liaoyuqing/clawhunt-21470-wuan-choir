@@ -1,0 +1,32 @@
+# M4 不派生 over_two warning
+# target: verifier-tests/roster-legacy.test.ts -t 旧口径 warning 由服务端派生
+# exitCode: 1
+
+
+ RUN  v2.1.9 <app>
+
+ × verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > 旧口径 warning 由服务端派生：苏念 over_two + time_overlap，温以宁 range_mismatch 1507ms
+   → expected [ 'time_overlap' ] to include 'over_two'
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  04:22:45
+   Duration  114.07s (transform 672ms, setup 0ms, collect 1.24s, tests 1.51s, environment 0ms, prepare 228ms)
+
+
+(node:31452) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier-tests/roster-legacy.test.ts > 重唱名册与旧排位保留（R1 + R2） > 旧口径 warning 由服务端派生：苏念 over_two + time_overlap，温以宁 range_mismatch
+AssertionError: expected [ 'time_overlap' ] to include 'over_two'
+ ❯ verifier-tests/roster-legacy.test.ts:116:29
+    114|       const su3 = seatOf(roster, 's-3', 'S');
+    115|       for (const a of [su1, su2, su3]) {
+    116|         expect(a?.warnings).toContain('over_two');
+       |                             ^
+    117|         expect(a?.warnings).toContain('time_overlap');
+    118|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

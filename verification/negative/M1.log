@@ -1,0 +1,39 @@
+# M1 只校验主声部、不看音域
+# target: verifier-tests/rules.test.ts -t 新排位只看音域覆盖
+# exitCode: 1
+
+
+ RUN  v2.1.9 <app>
+
+ × verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 新排位只看音域覆盖：主声部 A 的团员可进 S 席（主声部不是资格条件） 646ms
+   → expected 422 to be 201 // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  04:19:48
+   Duration  28.05s (transform 703ms, setup 0ms, collect 1.66s, tests 649ms, environment 0ms, prepare 417ms)
+
+
+(node:40292) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier-tests/rules.test.ts > 排位规则：音域覆盖、人数上限、时间重叠与候选（R2） > 新排位只看音域覆盖：主声部 A 的团员可进 S 席（主声部不是资格条件）
+AssertionError: expected 422 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 422
+
+ ❯ verifier-tests/rules.test.ts:11:26
+      9|       await req(ctx, zhihui).del('/api/concerts/c-1/assignments/legacy…
+     10|       const res = await addAssignment(ctx, zhihui, { songId: 's-1', se…
+     11|       expect(res.status).toBe(201);
+       |                          ^
+     12|       expect(res.body.assignment.member.id).toBe('m-07');
+     13|       expect(res.body.assignment.member.part).toBe('A');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

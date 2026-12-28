@@ -1,0 +1,64 @@
+# e2e-tests
+# exit=0 elapsedMs=45375
+
+PASS 未登录访问重唱名册被重定向到登录页 :: /login
+PASS 未登录访问审计页被重定向到登录页 :: /login
+PASS 登录页错误密码显示错误提示
+PASS 指挥登录后进入团员名单 :: /members
+PASS 旧页面：团员名单初始 24 行 :: 24
+PASS 旧页面：声部筛选 A 只显示 6 名女低音 :: 6
+PASS 旧页面：团员导出链接带当前筛选参数 :: /api/export/members.csv?part=A
+PASS 旧页面：姓名搜索命中温以宁
+PASS 旧页面：排练日程初始 6 行 :: 6
+PASS 旧页面：日程声部筛选 S 显示 3 行 :: 3
+PASS 旧页面：日程导出链接带当前筛选参数 :: /api/export/schedule.csv?section=S
+PASS 名册页：3 首曲目卡片
+PASS 名册页：指挥可见审计日志导航
+PASS 名册页：s-1/S 当前为苏念 :: 苏念
+PASS 名册页：s-1/A 当前为温以宁 :: 温以宁
+PASS 名册页：s-2/A 显示空缺 :: A女低音G3–D5空缺安排
+PASS 名册页：s-1/S 旧排位标记「旧系统」 :: S女高音C4–A5苏念主声部 S · 音域 C4–A5旧系统超过两首时间重叠移除
+PASS 名册页：温以宁 s-1/A 显示音域不匹配 warning
+PASS 名册页：苏念 s-1/S 显示超过两首 warning
+PASS 名册页：苏念 s-1/S 显示时间重叠 warning
+PASS 名册页：s-2/T 无 warning 徽标
+PASS 名册页：指挥对空席 s-1/T 可见安排按钮
+PASS 名册页：指挥对旧排位 s-1/A 可见移除按钮
+PASS 候选面板：列出全部 24 名团员
+PASS 候选面板：未选择时确认按钮禁用
+PASS 候选面板：m-13 合格可选
+PASS 候选面板：m-16 音域不足不可选
+PASS 候选面板：m-16 显示音域原因 :: 方知有（T）音域 C#3–G#4 · 已占 0 首音域 C#3–G#4 未完整覆盖 T（男高音）音域 C3–A4
+PASS 候选面板：m-01 已在本曲目不可选
+PASS 候选面板：m-01 显示已占原因 :: 苏念（S）音域 C4–A5 · 已占 3 首音域 C4–A5 未完整覆盖 T（男高音）音域 C3–A4；该团员已在本曲目占有一个席位；已占 2 首，再加本曲目将超过每人 2 首上限；与本曲目排练时间重叠（已排《芦苇与钟声》）
+PASS 安排成功：s-1/T 显示顾北屿并显示成功提示
+PASS 安排成功：候选面板关闭
+PASS 安排成功：新排位无 warning
+PASS 冲突场景准备：另一请求先占用 s-2/A 成功（201） :: 201
+PASS 冲突：过期页面确认后显示服务端错误横幅 :: 该重唱席已有人，请刷新名册后重试
+PASS 冲突：名册刷新为最新 occupant 白露 :: 白露
+PASS 冲突：候选面板关闭
+PASS 移除旧排位：s-1/A 变为空缺
+PASS 移除旧排位：音域不匹配 warning 消失
+PASS 审计页：至少 9 条记录（6 导入 + 2 新增 + 1 移除） :: 9
+PASS 审计页：含旧系统导入记录
+PASS 审计页：含移除排位记录与温以宁
+PASS 审计页：含新增排位记录与顾北屿
+PASS 声部长：本声部 S 旧排位可见移除按钮
+PASS 声部长：他声部 A 旧排位不可见移除按钮
+PASS 声部长：他声部 T 空席不可见安排按钮
+PASS 声部长：导航不显示审计日志
+PASS 声部长：直接调 API 改他声部被 403 forbidden_section :: 403
+PASS 声部长：直接调 API 删他声部排位被 403 forbidden_section :: 403
+PASS 声部长：直接访问审计 URL 被路由守卫送回名册页 :: /concerts/c-1/roster
+PASS 声部长：本声部移除旧排位并安排许清和成功
+PASS 团员：名册页没有任何安排/移除按钮
+PASS 团员：可见重算后的 warning（s-2/S 时间重叠仍在）
+PASS 团员：苏念移除一首后 s-2/S 不再显示超过两首
+PASS 团员：可见旧排位标记
+PASS 团员：导航不显示审计日志
+PASS 团员：直接调 API 新增排位被 403 forbidden_role :: 403
+PASS 团员：直接调 API 移除排位被 403 forbidden_role :: 403
+PASS 团员：直接调 API 读审计被 403 :: 403
+PASS 团员：直接访问审计 URL 被路由守卫送回名册页 :: /concerts/c-1/roster
+E2E_SUMMARY {"passed":60,"failed":0,"total":60}

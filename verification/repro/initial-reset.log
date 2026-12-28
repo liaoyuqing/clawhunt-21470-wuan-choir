@@ -1,0 +1,34 @@
+# initial-reset-1
+# cmd: npm run db:reset
+# exit: 0
+# elapsedMs: 5919
+--- stdout ---
+
+> wuan-choir@1.0.0 db:reset
+> tsx seed/reset.ts
+
+[wuan-choir] database reset: 24 members, 3 songs, 6 rehearsals, 7 accounts
+
+--- stderr ---
+npm warn Unknown env config "minimum-release-age". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+(node:53428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+===== 第二次 db:reset（复现性核对）=====
+# initial-reset-2
+# cmd: npm run db:reset
+# exit: 0
+# elapsedMs: 4526
+--- stdout ---
+
+> wuan-choir@1.0.0 db:reset
+> tsx seed/reset.ts
+
+[wuan-choir] database reset: 24 members, 3 songs, 6 rehearsals, 7 accounts
+
+--- stderr ---
+npm warn Unknown env config "minimum-release-age". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+(node:43916) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+

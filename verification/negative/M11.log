@@ -1,0 +1,45 @@
+# M11 破坏旧 /api/members 字段（rangeLow 改名）
+# target: verifier-tests/regression.test.ts -t members 响应字段与筛选
+# exitCode: 1
+
+
+ RUN  v2.1.9 <app>
+
+ × verifier-tests/regression.test.ts > 旧接口回归：/api/members、/api/schedule 与导出不因重唱排位而变（R1 + R2） > members 响应字段与筛选：无参数 24 人，part/q 过滤与 filters 回显不变 416ms
+   → expected [ 'id', 'name', 'part', …(2) ] to deeply equal [ 'id', 'name', 'part', …(2) ]
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  04:29:57
+   Duration  80.65s (transform 545ms, setup 0ms, collect 3.10s, tests 418ms, environment 0ms, prepare 780ms)
+
+
+(node:60012) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier-tests/regression.test.ts > 旧接口回归：/api/members、/api/schedule 与导出不因重唱排位而变（R1 + R2） > members 响应字段与筛选：无参数 24 人，part/q 过滤与 filters 回显不变
+AssertionError: expected [ 'id', 'name', 'part', …(2) ] to deeply equal [ 'id', 'name', 'part', …(2) ]
+
+- Expected
++ Received
+
+  Array [
+    "id",
+    "name",
+    "part",
+    "rangeHigh",
+-   "rangeLow",
++   "rangeMin",
+  ]
+
+ ❯ verifier-tests/regression.test.ts:19:39
+     17|       expect(all.body.members).toHaveLength(24);
+     18|       for (const m of all.body.members) {
+     19|         expect(Object.keys(m).sort()).toEqual([...MEMBER_KEYS].sort());
+       |                                       ^
+     20|       }
+     21|       expect(all.body.members.find((m: any) => m.id === 'm-01')).toEqu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

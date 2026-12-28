@@ -1,0 +1,26 @@
+# concurrency-tests
+# exit=0 elapsedMs=17173
+
+PASS 并发同席（4 笔）：恰好一笔 201、三笔 409 :: [201,409,409,409]
+PASS 并发同席：失败方均为 seat_taken 且带最新名册 :: seat_taken,seat_taken,seat_taken
+PASS 并发同席：s-2/A 只有一名在席 :: m-07
+PASS 准备：移除 legacy-01
+PASS 准备：移除 legacy-02
+PASS 并发同人同曲两席：恰好一笔 201、一笔 409 :: [201,409]
+PASS 并发同人同曲两席：失败方为 already_assigned 且带名册 :: already_assigned
+PASS 并发同人同曲两席：m-07 在 s-1 只出现一次 :: 1
+PASS 并发同键同体：两笔都 201 :: 201/201
+PASS 并发同键同体：assignment id 相同 :: as-a4dceaae-791b-4343-ac1f-83bb5bc68335/as-a4dceaae-791b-4343-ac1f-83bb5bc68335
+PASS 并发同键同体：恰好一笔是回放 :: null/true
+PASS 并发同键同体：s-1/B 只有一条排位 :: 1
+PASS 并发时间相交：恰好一笔 201、一笔 409 :: [201,409]
+PASS 并发时间相交：失败方为 time_overlap 且带名册 :: time_overlap
+PASS 并发时间相交：m-15 只占一首 :: 1
+PASS 重启后服务就绪
+PASS 重启后同键同体：仍回放 201 与同一 assignment id :: 201/true/as-a4dceaae-791b-4343-ac1f-83bb5bc68335
+PASS 重启后同键异体：仍 409 idempotency_key_conflict :: 409/idempotency_key_conflict
+PASS 最终名册：共 8 条排位（6 旧 − 2 移除 + 4 新增） :: 8
+PASS 最终名册：席位无重复
+PASS 最终名册：同曲同成员无重复
+PASS 最终名册：m-15 只占一首（s-1/T 或 s-3/T）
+CONCURRENCY_SUMMARY {"passed":22,"failed":0,"total":22}

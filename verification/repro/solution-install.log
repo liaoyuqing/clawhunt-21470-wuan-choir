@@ -1,0 +1,11 @@
+# solution-install
+# cmd: npm ci --no-audit --no-fund
+# exit: 0
+# elapsedMs: 14960
+--- stdout ---
+
+added 213 packages in 13s
+
+--- stderr ---
+npm warn Unknown env config "minimum-release-age". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+

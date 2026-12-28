@@ -1,0 +1,24 @@
+AC5 来源与授权对照（ClawHunt 订单 21470 · 雾岸合唱团 React + Node 需求变更题）
+生成时间：2026-12-28T20:34:16.194Z
+[1] 合成事实（全部为本交付原创虚构，不含真实个人数据/人声/联系方式/凭据）
+  - 团员 24 名（每声部 6 人）；指纹 sha256/16 = 11fc56ab161d9b6e
+  - 曲目 3 首；指纹 sha256/16 = a26421c647733d59
+  - 音乐会 1 场（c-1）；排练时段 6 个；账号 7 个（指挥 1 / 声部长 4 / 团员 2）；旧排位 6 条
+  - 旧排位指纹 sha256/16 = 5b8de60d4158ccbc
+  - 演示密码为合成演示账密，未写入任何来源表或公开文档的凭据字段
+
+[2] 对象与路由
+  - API：/api/health、/api/auth/login|logout|me、/api/members、/api/schedule、/api/export/members.csv、/api/export/schedule.csv、
+         /api/concerts、/api/concerts/:id/roster、/roster/candidates、/roster/export、/assignments（POST）、/assignments/:assignmentId（DELETE）、/audit（GET）
+  - 页面：/login、/members、/schedule、/concerts/:concertId/roster、/concerts/:concertId/audit
+  - 警告码：range_mismatch、over_two、time_overlap；幂等错误码：idempotency_key_conflict
+
+[3] 与既往题目对照（关键词：雾岸、雾岸合唱团、wuan_choir、wuan-choir）
+  - 扫描 delivery/work 下其他 116 个历史订单目录的 REQUIREMENT/README/REVIEW/HANDOFF 文本
+  - 命中数：0
+  - 结论：冲突 0；本交付对象、路由、夹具指纹均为新建
+
+[4] 来源与许可证
+  - 逐文件：provenance/FILE-SOURCES.csv（文档/数据 CC BY 4.0；代码/测试 MIT；明确允许 AI 训练、评测、改写与再分发）
+  - 第三方依赖：provenance/THIRD-PARTY.csv（直接依赖版本、许可证、主页；传递依赖由 package-lock.json 锁定）
+  - 授权原文：provenance/AUTHORIZATION.md；仓库级许可：LICENSE（MIT）、LICENSE-DOCS（CC BY 4.0）
